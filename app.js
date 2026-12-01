@@ -281,21 +281,15 @@
     var ind = cmiAll(l), prom = cmiProm(l), real = pavg(l, 'real'), esp = pavg(l, 'esperado'), nP = pr().filter(function (p) { return p.linea === l.id; }).length;
     var h = '<div class="ln-band" style="--c:' + l.color + '"><span class="ln-no">0' + l.n + '</span><h1>' + l.nombre.toUpperCase() + '</h1><button class="pill" data-go="avances">← Líneas</button></div>' +
       '<div class="ln-top"><div class="card"><h3 class="ln-h">AVANCE</h3><div class="tiles" style="margin:6px 0 14px">' + tile('◔', 'Avance real', real == null ? '—' : real + '%', '#22B2DE') + tile('◐', 'Avance esperado', esp == null ? '—' : esp + '%', '#F7B400') + tile('⚑', 'Cumplimiento CMI', prom == null ? '—' : Math.round(prom) + '%', '#A6CE00') + '</div>' +
-      '<p class="note" style="margin:0 0 10px">Avance real y esperado: promedio de los proyectos PMO de la línea (Asana). Cumplimiento: promedio del CMI Estratégico (SGING).</p>' +
-      '<div class="ln-cnt"><div><b>' + l.objetivos.length + '</b><span># OBJETIVOS</span></div><div><b>' + ind.length + '</b><span># INDICADORES</span></div><div><b>' + nP + '</b><span># PROYECTOS</span></div></div></div>' +
-      '<div class="card accent" style="--c:' + l.color + '"><h3 class="ln-h">PROYECTOS PMO · ' + nP + ' EN ASANA</h3><div id="gwrap">' + gantt(pr().filter(function (p) { return p.linea === l.id; })) + '</div><p class="note" style="margin:10px 0 0">Toca un proyecto para abrir su ficha.</p></div></div>' +
+      '</div>' +
+      '<div class="card accent" style="--c:' + l.color + '"><h3 class="ln-h">PROYECTOS ESTRATÉGICOS · ' + nP + '</h3><div id="gwrap">' + gantt(pr().filter(function (p) { return p.linea === l.id; })) + '</div><p class="ln-more"><button class="pill" data-go="proyectos">Ver más →</button></p></div></div>' +
       '<div class="ln-cmi" style="--c:' + l.color + '">CMI ESTRATÉGICO</div><div class="ln-objs">';
     l.objetivos.forEach(function (o) {
       var rows = ind.filter(function (x) { return objDe(l, x.objetivo) === o; });
-      if (!rows.length) { h += '<section class="ln-obj" style="--c:' + l.color + '"><header>' + o.nombre + '</header><div class="empty" style="margin:12px">Sin indicadores estratégicos asignados a este objetivo.</div></section>'; return; }
-      var metas = {}, orden = [];
-      rows.forEach(function (x) { var k = x.meta_estrategica || 'Sin meta estratégica asignada'; if (!metas[k]) { metas[k] = []; orden.push(k); } metas[k].push(x); });
-      h += '<section class="ln-obj" style="--c:' + l.color + '"><header>' + o.nombre + '</header><div class="cm-th"><span>Indicador</span><span>Meta</span><span>Ejecución</span><span>Cumplimiento</span></div>';
-      orden.forEach(function (k) {
-        h += '<div class="cm-meta">' + esc(k) + '</div>';
-        metas[k].forEach(function (x) { var hs = cmiHijos(x.id); h += cmRow(x, false, '', hs.length); hs.forEach(function (y) { h += cmRow(y, true, x.id); }); });
-      });
-      h += '</section>';
+      if (!rows.length) return;
+      h += '<section class="ln-obj' + (rows.length > 6 ? ' wide' : '') + '" style="--c:' + l.color + '"><header>' + o.nombre + '</header><div class="cm-th"><span>Indicador</span><span>Meta</span><span>Ejecución</span><span>Cumplimiento</span></div><div class="cm-body">';
+      rows.forEach(function (x) { var hs = cmiHijos(x.id); h += cmRow(x, false, '', hs.length); hs.forEach(function (y) { h += cmRow(y, true, x.id); }); });
+      h += '</div></section>';
     });
     h += '</div><p class="note">Fuente: ' + ((P.cmiMeta && P.cmiMeta.fuente) || 'SGING') + ' · extraído el ' + ((P.cmiMeta && P.cmiMeta.extraido) || '') + '. Semáforo: <b style="color:' + NIVC.Peligro + '">Peligro</b> &lt; 80% · <b style="color:#b98400">Alerta</b> 80–100% · <b style="color:' + NIVC.Cumplimiento + '">Cumplimiento</b> 100–105% · <b style="color:' + NIVC.Sobrecumplimiento + '">Sobrecumplimiento</b> ≥ 105%.</p>';
     return h;
@@ -325,7 +319,7 @@
   };
   var PSEC = { reporte: ['Reporte anual institucional', '#22B2DE'], unidades: ['Unidad · Área', '#E4006D'], lineas: ['Líneas estratégicas', '#A6CE00'], objetivos: ['Objetivos estratégicos', '#F7B400'] };
   function picoTile(k) { return '<span class="pico" style="--c:' + PSEC[k][1] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + PICO[k] + '</svg></span>'; }
-  function psHead(k, R) { return '<div class="ps-head"><div class="ps-lab"><span>' + PSEC[k][0] + '</span></div>' + picoTile(k) + '<span class="ps-corte">Corte ' + fcorte(R) + '</span><button class="pill" data-go="planes" style="margin-left:auto">← Menú de retos</button></div>'; }
+  function psHead(k, R) { return '<div class="ps-head"><div class="ps-lab"><span>Planes anuales de retos</span></div><span class="ps-corte">Corte ' + fcorte(R) + '</span><button class="pill" data-go="planes" style="margin-left:auto">← Menú de retos</button></div><div class="ps-title">' + picoTile(k) + '<h1>' + PSEC[k][0] + '</h1></div>'; }
   function fcorte(R) { return R.corte ? new Date(R.corte + 'T00:00:00Z').toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }) : ''; }
   function ring(r, sw, pct, color) { var c = 2 * Math.PI * r; return '<circle cx="160" cy="160" r="' + r + '" fill="none" stroke="rgba(15,56,90,.08)" stroke-width="' + sw + '"/><circle class="gf" cx="160" cy="160" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + c + '" data-off="' + (c * (1 - Math.min(100, pct || 0) / 100)) + '" style="transition:stroke-dashoffset 1.3s cubic-bezier(.2,.8,.2,1)"/>'; }
 
@@ -434,7 +428,7 @@
   function pd(x) { return x ? Date.parse(x) : NaN; }
   function fdate(x) { if (!x) return '—'; var d = new Date(Date.parse(x)); return d.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
   function gantt(list) {
-    if (!list.length) return '<div class="empty">Sin proyectos registrados en Asana para esta selección.</div>';
+    if (!list.length) return '<div class="empty">Sin proyectos registrados para esta selección.</div>';
     var all = pr(), t0 = Math.min.apply(null, all.map(function (p) { return pd(p.inicio); })), t1 = Math.max.apply(null, all.map(function (p) { return pd(p.fin); }));
     var y0 = new Date(t0).getUTCFullYear(), y1 = new Date(t1).getUTCFullYear() + 1, A = Date.UTC(y0, 0, 1), B = Date.UTC(y1, 0, 1), W = B - A;
     var pc = function (t) { return ((t - A) / W * 100).toFixed(2); };
@@ -483,7 +477,7 @@
     var all = pr(), pos = { sostenible: ['l', 53], expansion: ['l', 79], calidad: ['r', 27], experiencia: ['r', 53] }, cs = { l: '', r: '' };
     L.forEach(function (l) {
       var mine = all.filter(function (p) { return p.linea === l.id; }), p = pos[l.id];
-      cs[p[0]] += '<button class="lc' + (PY.linea === l.id ? ' on' : '') + '" data-pl="' + l.id + '" style="--c:' + l.color + ';top:' + p[1] + '%"><b>' + mine.length + '</b><span>' + esc(l.nombre) + '</span><small>' + (mine.length ? 'Avance promedio ' + pc0(pavgL(mine, 'real')) + ' · esperado ' + pc0(pavgL(mine, 'esperado')) : 'Sin proyectos en Asana') + '</small></button>';
+      cs[p[0]] += '<button class="lc' + (PY.linea === l.id ? ' on' : '') + '" data-pl="' + l.id + '" style="--c:' + l.color + ';top:' + p[1] + '%"><b>' + mine.length + '</b><span>' + esc(l.nombre) + '</span><small>' + (mine.length ? 'Avance promedio ' + pc0(pavgL(mine, 'real')) + ' · esperado ' + pc0(pavgL(mine, 'esperado')) : 'Sin proyectos registrados') + '</small></button>';
     });
     var sel = L.filter(function (l) { return l.id === PY.linea; })[0], det = '';
     if (sel) { var m = all.filter(function (p) { return p.linea === sel.id; }); det = '<div class="py-lst" style="--c:' + sel.color + '"><h3>' + esc(sel.nombre) + ' · ' + m.length + ' proyecto' + (m.length === 1 ? '' : 's') + '</h3>' + (m.length ? m.map(pjCard).join('') : '<div class="empty">Esta línea no tiene proyectos en el portafolio.</div>') + '</div>'; }
@@ -502,7 +496,7 @@
   }
 
   V.proyectos = function (sec) {
-    if (!pr().length) return '<div class="eyebrow">Proyectos Estratégicos</div><h1>Proyectos</h1><div class="empty" style="margin-top:20px">No hay datos de Asana cargados (2026/proyectos.js).</div>';
+    if (!pr().length) return '<div class="eyebrow">Proyectos Estratégicos</div><h1>Proyectos</h1><div class="empty" style="margin-top:20px">No hay datos de proyectos cargados.</div>';
     return sec === 'proyectos' ? ssPorProyecto() : ssPorLinea();
   };
 
@@ -521,7 +515,7 @@
         var c = FASEC[i % FASEC.length], w = Math.max(1.2, (Date.parse(x.fin) - Date.parse(x.inicio)) / sp * 100), pc = x.tareas ? Math.round(x.completadas / x.tareas * 100) : 0;
         return '<div class="fg-r"><span class="fg-n"><b>' + esc(x.nombre) + '</b><small>' + fCorta(x.inicio) + ' → ' + fCorta(x.fin) + ' · ' + x.completadas + '/' + x.tareas + ' tareas · ' + pc + '%</small></span><span class="fg-t"><i class="fg-b" style="left:' + pos(x.inicio) + '%;width:' + w.toFixed(2) + '%;background:color-mix(in srgb,' + c + ' 30%,#fff)"><u style="width:' + pc + '%;background:' + c + '"></u></i>' + hoy + '</span></div>';
       }).join('') + '</div>';
-    } else g = '<div class="empty">Sin fases con fechas en Asana.</div>';
+    } else g = '<div class="empty">Sin fases con fechas registradas.</div>';
     var tabla = function (cols, rows, vacio) { return rows.length ? '<div class="ft-w"><table class="ft"><thead><tr>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' : '<div class="empty">' + vacio + '</div>'; };
     var tProx = tabla(['Actividad', 'Fase', 'Vence'], f.proximas.map(function (x) { return '<tr><td>' + esc(x.actividad) + '</td><td>' + esc(x.fase) + '</td><td>' + fCorta(x.vence) + '</td></tr>'; }), 'Sin actividades que venzan en los próximos 30 días.');
     var tVenc = tabla(['Actividad', 'Días de atraso', 'Vence'], f.vencidas.map(function (x) { return '<tr><td>' + esc(x.actividad) + '</td><td class="n">' + x.dias + '</td><td>' + fCorta(x.vence) + '</td></tr>'; }), 'Sin actividades vencidas.');
@@ -535,7 +529,7 @@
       '<section class="card"><h3>Entregables</h3>' + (f.entregables.length ? '<ul class="fi-ul">' + f.entregables.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p class="vacio">Sin información registrada</p>') + '</section></aside></div>' +
       '<div class="fi-3"><section class="card"><h3>Actividades del próximo mes <small>Asana</small></h3>' + tProx + '</section><section class="card"><h3>Actividades vencidas <small>Asana</small></h3>' + tVenc + '</section><section class="card"><h3>Actividades pendientes <small>' + f.pendientes.length + ' en Asana</small></h3>' + (pend ? '<ul class="fi-ul">' + pend + '</ul>' + (f.pendientes.length > 6 ? '<p class="note">y ' + (f.pendientes.length - 6) + ' más…</p>' : '') : '<p class="vacio">Sin actividades pendientes</p>') + '</section></div>' +
       '<div class="fi-2"><section class="card"><h3>Último reporte de avance' + (rep ? ' <small>' + esc(rep.titulo) + '</small>' : '') + '</h3>' + txt(rep && rep.resumen) + '</section><section class="card"><h3>Próximos pasos</h3>' + txt(rep && rep.proximos) + '</section></div>' +
-      '<p class="note">Fuente: ' + (FM.fuente || 'Asana') + '. Próximas = abiertas que vencen en los 30 días siguientes al corte.</p>';
+      '<p class="note">Fuente: ' + 'Gestión de proyectos PMO' + '. Próximas = abiertas que vencen en los 30 días siguientes al corte.</p>';
   };
 
   V.balance = function () {
