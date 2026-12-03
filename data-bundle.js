@@ -2034,8 +2034,8 @@ window.PDI26 = {
    {
     "nombre": "Rectoría",
     "tipo": "Rectoría",
-    "real": null,
-    "esperado": null,
+    "real": 85,
+    "esperado": 84,
     "cumplimiento": 100
    },
    {
