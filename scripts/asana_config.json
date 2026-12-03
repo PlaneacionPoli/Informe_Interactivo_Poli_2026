@@ -1,0 +1,20 @@
+{
+  "portfolio_nombre": "PDI 2026 - 2030",
+  "portfolio_gid": "",
+  "fraccion_a_porcentaje": true,
+  "campos": {
+    "real": ["Avance real", "% Avance real", "Avance", "Progreso real", "Real"],
+    "esperado": ["Avance esperado", "Avance planeado", "% Avance esperado", "Esperado", "Planeado"],
+    "spi": ["SPI"],
+    "estado": ["Estado", "Fase", "Etapa", "Fase del proyecto"],
+    "linea": ["Línea estratégica", "Linea estrategica", "Línea", "Linea"],
+    "unidad": ["Unidad", "Área", "Area", "Vicerrectoría", "Vicerrectoria"],
+    "ilumno": ["Ilumno", "ILUMNO"]
+  },
+  "lineas": {
+    "calidad": "calidad",
+    "experiencia": "experiencia",
+    "expansion": "expansion",
+    "sostenible": "sostenible"
+  }
+}

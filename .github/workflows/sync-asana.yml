@@ -1,0 +1,44 @@
+name: Sincronizar Asana (diario)
+
+on:
+  schedule:
+    - cron: "0 10 * * *"   # 05:00 hora de Colombia
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: sync-asana
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests openpyxl
+      - name: Sincronizar con Asana
+        env:
+          ASANA_TOKEN: ${{ secrets.ASANA_TOKEN }}
+          ASANA_PORTFOLIO_GID: ${{ vars.ASANA_PORTFOLIO_GID }}
+        run: python scripts/sync_asana.py
+      - name: Validar y regenerar data-bundle.js
+        run: python scripts/bundle_data.py
+      - name: Commit y publicación si hubo cambios
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- data data-bundle.js; then
+            echo "Sin cambios en Asana."; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data data-bundle.js
+          git commit -m "Datos: sincronización diaria con Asana ($(date -u +%F))"
+          git push
+          gh workflow run static.yml --ref main

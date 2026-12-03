@@ -497,8 +497,19 @@
       '<p class="note">Barra clara: duración del proyecto; parte oscura: avance real. Toca un proyecto para abrir su ficha.</p>';
   }
 
+  function ssLineaProy(id) {
+    var l = lin(id); if (!l) return ssPorLinea();
+    var mine = pr().filter(function (p) { return p.linea === l.id; }).sort(function (a, b) { return a.inicio.localeCompare(b.inicio); });
+    var band = '<div class="ln-band" style="--c:' + l.color + '"><span class="ln-no">0' + l.n + '</span><h1>' + esc(l.nombre.toUpperCase()) + '</h1><button class="pill" data-go="proyectos">← Por línea</button></div>';
+    if (!mine.length) return band + '<div class="empty">Esta línea no tiene proyectos en el portafolio.</div>';
+    return band + '<div class="pl-top"><div class="tiles">' + tile('⚑', 'Proyectos', mine.length, l.color) + tile('◔', 'Avance real', pc0(pavgL(mine, 'real')), '#22B2DE') + tile('◐', 'Avance esperado', pc0(pavgL(mine, 'esperado')), '#F7B400') + '</div><span class="ps-corte">Datos al ' + fFull(pyCorte()) + '</span></div>' +
+      '<div class="card accent" style="--c:' + l.color + '"><h3 class="ln-h">CRONOGRAMA · ' + mine.length + ' PROYECTO' + (mine.length === 1 ? '' : 'S') + '</h3>' + gantt(mine) + '</div>' +
+      '<h3 class="ln-h pl-h">FICHAS DE PROYECTO</h3><div class="py-lst" style="--c:' + l.color + '">' + mine.map(pjCard).join('') + '</div><p class="note">Barra clara: duración; parte oscura: avance real. Toca un proyecto para abrir su ficha.</p>';
+  }
+
   V.proyectos = function (sec) {
     if (!pr().length) return '<div class="eyebrow">Proyectos Estratégicos</div><h1>Proyectos</h1><div class="empty" style="margin-top:20px">No hay datos de proyectos cargados.</div>';
+    if (sec && sec.indexOf('linea-') === 0) return ssLineaProy(sec.slice(6));
     return sec === 'proyectos' ? ssPorProyecto() : ssPorLinea();
   };
 
@@ -535,16 +546,15 @@
   };
 
   V.balance = function () {
-    var cum = metas.filter(function (m) { return est(m.id) === 2; }).length, cur = metas.filter(function (m) { return est(m.id) === 1; }).length;
-    var h = '<div class="eyebrow">Balance Institucional 2026</div><h1>Balance ' + demoBadge() + '</h1><div class="grid" style="grid-template-columns:auto 1fr;align-items:center;margin-top:18px"><div class="card" style="display:flex;gap:22px;align-items:center">' + gauge(pctTotal(), '#22B2DE', 170) + '<div><h3>Avance global</h3><p>' + cum + ' cumplidas · ' + cur + ' en curso · ' + (metas.length - cum - cur) + ' pendientes</p></div></div>' +
-      '<div class="grid">' + L.map(function (l) { var p = pctLinea(l); return '<div class="card"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:8px"><span style="color:' + l.color + '">' + l.n + '. ' + l.nombre + '</span><b>' + p + '%</b></div>' + bar(p, l.color) + '</div>'; }).join('') + '</div></div>' +
+    var h = '<div class="eyebrow">Balance Institucional 2026</div><h1>Balance</h1><div class="empty" style="margin-top:18px;text-align:center;font-size:18px;font-weight:800;letter-spacing:.08em;text-transform:uppercase">Pendiente</div>' +
       '<h2 style="margin:28px 0 12px">Filosofía institucional</h2><div class="grid" style="grid-template-columns:1fr 1fr"><div class="card accent"><h3>Misión</h3><p>' + P.mision + '</p></div><div class="card accent" style="--c:#F7B400"><h3>Visión 2030</h3><p>' + P.vision + '</p></div></div><div class="chips">' + P.valores.map(function (v) { return '<span class="chip" title="' + esc(v[1]) + '"><b style="color:var(--gold)">' + v[0] + '</b></span>'; }).join('') + '</div>';
     return h;
   };
 
   V.orgullosamente = function () {
-    return '<div class="eyebrow">Orgullosamente POLI</div><h1>Orgullosamente POLI 2026</h1><p class="lead">Espacio para la jornada de homenaje a la excelencia institucional de 2026. Cuando haya video, noticia y fotografías de la edición, se publican aquí.</p><div class="empty" style="margin-top:20px">Contenido de la edición 2026 por definir. La edición 2025 se conserva en <a href="https://planeacionpoli.github.io/Informe_Interactivo_Poli_2025/" style="color:var(--cyan)">el informe anterior</a>.</div>';
+    return '<div class="eyebrow">Orgullosamente POLI</div><h1>Orgullosamente POLI 2026</h1><div class="video-wrap"><iframe src="https://www.youtube-nocookie.com/embed/8ZlE90RPmCM?start=2488&rel=0" title="Orgullosamente POLI 2026" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="note" style="text-align:center"><a href="https://www.youtube.com/watch?v=8ZlE90RPmCM&t=2488s" target="_blank" rel="noopener" style="color:var(--cyan)">Ver en YouTube ↗</a></p>';
   };
+
 
   /* ---------- router ---------- */
   var NAV = [['proceso', '', 'Proceso'], ['proyecto', '', 'Ficha de proyecto'], ['dofa', '', 'DOFA'], ['pestel', '', 'PESTEL'], ['pei', '', 'Desafíos PEI'], ['home', '◉', 'Inicio'], ['ciclo', '↻', 'Ciclo'], ['contexto', '▦', 'Contexto'], ['avances', '◔', 'Avance'], ['logros', '★', 'Logros'], ['objetivos', '◎', 'Objetivos'], ['planes', '▤', 'Planes'], ['proyectos', '⚑', 'Proyectos'], ['balance', '⚖', 'Balance'], ['orgullosamente', '♥', 'Orgullosamente POLI']];
@@ -584,7 +594,7 @@
       $$('#fl').forEach(function (e) { e.onchange = function () { PF.l = e.value; render(); }; });
       $$('#fi').forEach(function (e) { e.onchange = function () { PF.i = e.value; render(); }; });
       $$('[data-pv]').forEach(function (b) { b.onclick = function () { PY.vista = b.dataset.pv; render(); }; });
-      $$('.lc[data-pl]').forEach(function (b) { b.onclick = function () { PY.linea = PY.linea === b.dataset.pl ? '' : b.dataset.pl; render(); }; });
+      $$('.lc[data-pl]').forEach(function (b) { b.onclick = function () { go('proyectos/linea-' + b.dataset.pl); }; });
       $$('.pt-r').forEach(function (r) { r.onclick = function () { go('proyecto/' + r.dataset.g); }; r.onkeydown = function (ev) { if (ev.key === 'Enter') go('proyecto/' + r.dataset.g); }; });
       var showDet = function () { var d = $('#pdet'); if (d) { d.innerHTML = prjDetail(PJ.sel); $$('[data-go]', d).forEach(function (b) { b.onclick = function () { go(b.dataset.go); }; }); } $$('.gr').forEach(function (g) { g.classList.toggle('sel', +g.dataset.pi === PJ.sel); }); };
       $$('.gr').forEach(function (g) { g.onclick = function () { var q = pr()[+g.dataset.pi]; if (q) go('proyecto/' + q.gid); }; });
