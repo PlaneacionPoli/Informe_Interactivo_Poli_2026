@@ -259,10 +259,9 @@
   };
 
   V.logros = function () {
-    var h = '<div class="eyebrow">Logros por Línea Estratégica</div><h1>Metas del PDI 2026-2030</h1><p class="lead">Registra el estado y el año objetivo de cada meta; alimentan Avance, Planes Anuales y Balance.</p>';
-    L.forEach(function (l) { h += '<h2 style="margin:26px 0 10px;color:' + l.color + '">' + l.n + '. ' + l.nombre + '</h2><div class="card accent" style="--c:' + l.color + '">' + metaList(l) + '</div>'; });
-    return h;
+    return '<div class="eyebrow">Logros por Línea Estratégica</div><h1>Logros</h1><div class="empty" style="margin-top:18px;text-align:center;font-size:18px;font-weight:800;letter-spacing:.08em;text-transform:uppercase">Pendiente</div><p class="note" style="text-align:center">Se publicarán las infografías de los informes.</p>';
   };
+
   function seg(id) { var v = est(id); return '<div class="seg" data-m="' + id + '">' + [['0', 'Pendiente'], ['1', 'En curso'], ['2', 'Cumplida']].map(function (b) { return '<button data-v="' + b[0] + '" class="' + (v == b[0] ? 'on' : '') + '">' + b[1] + '</button>'; }).join('') + '</div>'; }
   function yearSel(id) { var y = S.anio[id] || ''; return '<select data-y="' + id + '" aria-label="Año objetivo"><option value="">Año…</option>' + [2026, 2027, 2028, 2029, 2030].map(function (a) { return '<option' + (y == a ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select>'; }
   function metaList(l) {
