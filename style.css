@@ -861,3 +861,22 @@ main:has(.av-page){overflow:hidden}
 .in-wrap,.lh,.ug,.ut-wrap,.pbar{margin-left:auto;margin-right:auto}
 .in-wrap{max-width:1100px;justify-content:center}
 .pbar{justify-content:center}
+
+/* Vista de línea: ajustes (retos, fondo, gantt compacto, títulos centrados) */
+.rl-h{margin:6px 0 10px;text-align:center}
+.rl-r{margin-bottom:10px}
+.rl-r p{font-size:11.5px;font-weight:700;color:var(--navy);line-height:1.3;margin-bottom:4px}
+.rl-b{display:flex;align-items:center;gap:10px}
+.rl-b .bar{flex:1}
+.rl-b b{font-size:12px;font-weight:900;color:var(--navy);min-width:38px;text-align:right}
+body:has(.ln-band) .blob.c,body:has(.ln-band) .blob.d{display:none}
+body:has(.ln-band) .blob.a,body:has(.ln-band) .blob.b{opacity:.9}
+.ln-top .gbody{gap:2px}
+.ln-top .gr{padding:1px 6px}
+.ln-top .gt{height:18px}
+.ln-top .gn{font-size:10.5px;line-height:1.15}
+.ln-top .card.accent{padding-top:14px;padding-bottom:12px}
+.ln-top .ln-more{margin-top:4px}
+.ln-obj header{text-align:center}
+.cm-th{text-align:center}
+.cm-th span,.cm-th span:nth-child(n+2){text-align:center}

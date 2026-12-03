@@ -222,21 +222,16 @@
       return '<button class="ptab' + (i === PS.f ? ' on' : '') + '" data-i="' + i + '" style="--pc:' + PC[i][0] + ';--pt:' + PC[i][1] + '"><span class="pic"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + PI[i] + '</svg></span><b>' + f.n + '</b>' +
         '<span class="pmix"><i style="flex:' + c.O + ';background:#A6CE00"></i><i style="flex:' + c.A + ';background:#F7B400"></i><i style="flex:' + c.M + ';background:#0F385A"></i></span><small>' + n + ' factores</small></button>';
     }).join('');
-    var chips = ['', 'O', 'A', 'M'].map(function (k) {
-      var lb = k ? TG[k][0] + ' (' + tot[k] + ')' : 'Todos (' + (tot.O + tot.A + tot.M) + ')';
-      return '<button class="tchip' + (PS.tag === k ? ' on' : '') + '" data-t="' + k + '"' + (k ? ' style="--tc:' + TG[k][1] + ';--tt:' + TG[k][2] + '"' : '') + '>' + lb + '</button>';
-    }).join('');
     var cards = cur.temas.map(function (t, ti) {
       return '<article class="ptema" style="--pc:' + PC[PS.f][0] + ';--pt:' + PC[PS.f][1] + '"><header><span class="pic sm"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + PI[PS.f] + '</svg></span><h3>' + t[0] + '</h3></header><ul>' +
-        t[1].map(function (x) { var g = TG[x[1]], off = PS.tag && PS.tag !== x[1]; return '<li class="pit' + (off ? ' off' : '') + '"><span class="ptag" style="background:' + g[1] + ';color:' + g[2] + '" title="' + g[0] + '">' + x[1] + '</span><span>' + x[0] + '</span></li>'; }).join('') + '</ul></article>';
+        t[1].map(function (x) { var g = TG[x[1]]; return '<li class="pit"><span class="ptag" style="background:' + g[1] + ';color:' + g[2] + '" title="' + g[0] + '">' + x[1] + '</span><span>' + x[0] + '</span></li>'; }).join('') + '</ul></article>';
     }).join('');
     var c = pcount(cur);
-    return '<div class="ptabs">' + tabs + '</div><div class="pbar"><div class="pchips">' + chips + '</div><span class="pleg"><b style="background:#A6CE00"></b>O = Oportunidad <b style="background:#F7B400"></b>A = Amenaza <b style="background:#0F385A"></b>M = Mixto</span></div>' +
+    return '<div class="ptabs">' + tabs + '</div><div class="pbar"><span class="pleg"><b style="background:#A6CE00"></b>O = Oportunidad <b style="background:#F7B400"></b>A = Amenaza <b style="background:#0F385A"></b>M = Mixto</span></div>' +
       '<h2 class="ptit" style="--pc:' + PC[PS.f][0] + ';--pt:' + PC[PS.f][1] + '"><span>' + cur.l + '</span> Impacto ' + cur.n.toLowerCase() + ' <em>' + c.O + ' O · ' + c.A + ' A · ' + c.M + ' M</em></h2><div class="pgrid">' + cards + '</div>';
   }
   function bindPestel() {
     $$('.ptab').forEach(function (b) { b.onclick = function () { PS.f = +b.dataset.i; ctx('pestel'); }; });
-    $$('.tchip').forEach(function (b) { b.onclick = function () { PS.tag = PS.tag === b.dataset.t ? '' : b.dataset.t; ctx('pestel'); }; });
   }
   function ctx(t) {
     var h = '';
@@ -276,11 +271,18 @@
     }).join('');
   }
 
+  function retosLinea(l) {
+    var R = P.retos, rl = R && R.lineas && R.lineas.filter(function (x) { return lineaDe(x.nombre).id === l.id; })[0];
+    if (!rl) return '';
+    var rows = rl.objetivos.map(function (o) { var v = o.real == null ? 0 : Math.min(100, o.real); return '<div class="rl-r"><p>' + esc(o.nombre) + '</p><div class="rl-b"><div class="bar" style="--c:' + l.color + '"><i data-w="' + v + '"></i></div><b>' + (o.real == null ? '—' : o.real + '%') + '</b></div></div>'; }).join('');
+    return '<h3 class="ln-h rl-h">RETOS 2026 · AVANCE REAL ' + (rl.real == null ? '—' : rl.real + '%') + '</h3>' + rows;
+  }
+
   V.linea = function (id) {
     var l = lin(id); if (!l) return V.home();
     var ind = cmiAll(l), prom = cmiProm(l), real = pavg(l, 'real'), esp = pavg(l, 'esperado'), nP = pr().filter(function (p) { return p.linea === l.id; }).length;
     var h = '<div class="ln-band" style="--c:' + l.color + '"><span class="ln-no">0' + l.n + '</span><h1>' + l.nombre.toUpperCase() + '</h1><button class="pill" data-go="avances">← Líneas</button></div>' +
-      '<div class="ln-top"><div class="card"><h3 class="ln-h">AVANCE</h3><div class="tiles" style="margin:6px 0 14px">' + tile('◔', 'Avance real', real == null ? '—' : real + '%', '#22B2DE') + tile('◐', 'Avance esperado', esp == null ? '—' : esp + '%', '#F7B400') + tile('⚑', 'Cumplimiento CMI', prom == null ? '—' : Math.round(prom) + '%', '#A6CE00') + '</div>' +
+      '<div class="ln-top"><div class="card"><h3 class="ln-h">AVANCE</h3><div class="tiles" style="margin:6px 0 14px">' + tile('◔', 'Avance real', real == null ? '—' : real + '%', '#22B2DE') + tile('◐', 'Avance esperado', esp == null ? '—' : esp + '%', '#F7B400') + tile('⚑', 'Cumplimiento CMI', prom == null ? '—' : Math.round(prom) + '%', '#A6CE00') + '</div>' + retosLinea(l) +
       '</div>' +
       '<div class="card accent" style="--c:' + l.color + '"><h3 class="ln-h">PROYECTOS ESTRATÉGICOS · ' + nP + '</h3><div id="gwrap">' + gantt(pr().filter(function (p) { return p.linea === l.id; })) + '</div><p class="ln-more"><button class="pill" data-go="proyectos">Ver más →</button></p></div></div>' +
       '<div class="ln-cmi" style="--c:' + l.color + '">CMI ESTRATÉGICO</div><div class="ln-objs">';
