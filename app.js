@@ -389,15 +389,15 @@
     list.sort(function (a, b) { if (!key) return a.nombre.localeCompare(b.nombre, 'es'); var x = a[key], y = b[key]; return (y == null ? -1 : y) - (x == null ? -1 : x); });
     var chT = '<button class="tchip' + (!PT.tipo ? ' on' : '') + '" data-ut="">Todas (' + R.unidades.length + ')</button>' + tipos.map(function (t) { return '<button class="tchip' + (PT.tipo === t ? ' on' : '') + '" data-ut="' + esc(t) + '">' + esc(t) + ' (' + R.unidades.filter(function (u) { return u.tipo === t; }).length + ')</button>'; }).join('');
     var chO = [['cum', 'Cumplimiento'], ['az', 'A – Z']].map(function (o) { return '<button class="' + (PT.orden === o[0] ? 'on' : '') + '" data-uo="' + o[0] + '">' + o[1] + '</button>'; }).join('');
-    var chV = [['cards', 'Tarjetas'], ['tabla', 'Tabla']].map(function (o) { return '<button class="' + ((PT.vista || 'cards') === o[0] ? 'on' : '') + '" data-uv="' + o[0] + '">' + o[1] + '</button>'; }).join('');
+    var chV = [['cards', 'Barras'], ['tabla', 'Tabla']].map(function (o) { return '<button class="' + ((PT.vista || 'cards') === o[0] ? 'on' : '') + '" data-uv="' + o[0] + '">' + o[1] + '</button>'; }).join('');
     var cuerpo;
     if ((PT.vista || 'cards') === 'tabla') {
       cuerpo = '<div class="ut-wrap"><table class="ut"><thead><tr><th>Unidad / área</th><th>Tipo</th><th>Cumplimiento</th></tr></thead><tbody>' + list.map(function (u) { return '<tr><td><b>' + esc(u.nombre) + '</b></td><td>' + esc(u.tipo) + '</td><td><b>' + pc0(u.cumplimiento) + '</b></td></tr>'; }).join('') + '</tbody></table></div>';
     } else {
-      cuerpo = '<div class="ug">' + list.map(function (u) {
-        return '<article class="uc"><header><b>' + esc(u.nombre) + '</b><small>' + esc(u.tipo) + '</small></header><div class="ug2 ug1"><figure>' + sgauge(u.cumplimiento, '#A6CE00') + '<figcaption><b>Cumplimiento</b></figcaption></figure></div>'+
-          '</article>';
-      }).join('') + '</div>';
+      cuerpo = '<div class="ub">' + list.map(function (u) {
+        var c = u.cumplimiento, col = NIVC[nivelRetos(c)] || '#9AA9BA';
+        return '<div class="ub-r"><div class="ub-n"><b>' + esc(u.nombre) + '</b><small>' + esc(u.tipo) + '</small></div><div class="ub-bar"><i style="width:' + (c == null ? 0 : Math.min(100, c)) + '%;background:' + col + '"></i></div><span class="ub-v" style="color:' + col + '">' + pc0(c) + '</span></div>';
+      }).join('') + '</div><div class="ub-leg"><span><i style="background:' + NIVC.Peligro + '"></i>Peligro &lt; 80%</span><span><i style="background:' + NIVC.Alerta + '"></i>Alerta 80–95%</span><span><i style="background:' + NIVC.Cumplimiento + '"></i>Cumplimiento ≥ 95%</span></div>';
     }
     return psHead('unidades', R) + '<div class="pbar"><div class="pchips">' + chT + '</div><div class="seg2" style="margin-left:auto">' + chO + '</div><div class="seg2">' + chV + '</div></div>' + cuerpo +
       '<p class="note">Cumplimiento de cada unidad al corte.</p>';

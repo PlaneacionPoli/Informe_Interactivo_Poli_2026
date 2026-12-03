@@ -942,3 +942,16 @@ body:has(.ln-band) .blob.a,body:has(.ln-band) .blob.b{opacity:.9}
 .ob-c ul{margin:8px 0 2px 16px;font-size:11.5px;line-height:1.4;color:#2c4660}
 @media(max-width:1100px){.ob-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.ob-grid{grid-template-columns:1fr}}
+
+/* Unidad · Área: lista de barras (menos carga visual) */
+.ub{max-width:980px;margin:18px auto 0;background:#fff;border:1.5px solid rgba(15,56,90,.12);border-radius:20px;padding:6px 22px;box-shadow:0 6px 18px rgba(15,56,90,.06)}
+.ub-r{display:grid;grid-template-columns:minmax(200px,320px) minmax(0,1fr) 56px;gap:18px;align-items:center;padding:11px 0;border-bottom:1px solid rgba(15,56,90,.08)}
+.ub-r:last-child{border-bottom:0}
+.ub-n b{display:block;font-size:13.5px;font-weight:800;color:var(--navy);line-height:1.25}
+.ub-n small{font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.ub-bar{height:12px;border-radius:99px;background:rgba(15,56,90,.08);overflow:hidden}
+.ub-bar i{display:block;height:100%;border-radius:99px;min-width:4px}
+.ub-v{font-size:18px;font-weight:900;text-align:right}
+.ub-leg{display:flex;gap:18px;justify-content:center;margin-top:12px;font-size:11px;font-weight:700;color:var(--mut)}
+.ub-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+@media(max-width:700px){.ub-r{grid-template-columns:1fr 50px}.ub-bar{grid-column:1/-1;grid-row:2}}
