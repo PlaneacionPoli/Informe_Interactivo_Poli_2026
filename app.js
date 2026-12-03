@@ -47,18 +47,18 @@
 
   /* ---------- imagen oficial del PDI con zonas interactivas ---------- */
   var HS = { calidad: [48.3, 27], experiencia: [71.7, 53.2], expansion: [49.7, 79.2], sostenible: [24.4, 53.2] };
-  function hub() {
+  function hub(modoLogros) {
     var h = '<div class="hub" id="hub"><img src="img/pdi/diagrama.jpg" alt="Plan de Desarrollo Institucional 2026-2030: las cuatro Líneas Estratégicas alrededor de la comunidad universitaria, dentro del ecosistema humano y transformador">';
     L.forEach(function (l) {
       var p = HS[l.id];
       h += '<button class="hs" data-id="' + l.id + '" style="left:' + p[0] + '%;top:' + p[1] + '%;--c:' + l.color + '" aria-label="' + esc(l.nombre) + '"></button>';
       var left = Math.min(Math.max(p[0], 18), 82);
-      h += '<div class="tip" id="tip-' + l.id + '" style="left:' + left + '%;top:' + (p[1] - (l.id === 'expansion' ? 25 : 22)) + '%;--c:' + l.color + '"><b>Línea ' + l.n + ' · ' + l.nombre + '</b><span>' + l.resumen + '</span><em>' + cmiTxt(l) + ' · clic para entrar →</em></div>';
+      h += '<div class="tip" id="tip-' + l.id + '" style="left:' + left + '%;top:' + (p[1] - (l.id === 'expansion' ? 25 : 22)) + '%;--c:' + l.color + '"><b>Línea ' + l.n + ' · ' + l.nombre + '</b><span>' + l.resumen + '</span><em>' + (modoLogros ? 'Clic para ver los logros →' : cmiTxt(l) + ' · clic para entrar →') + '</em></div>';
     });
-    h += '<button class="hs core" data-id="core" style="left:48.6%;top:52.9%;--c:#0F385A" aria-label="Comunidad universitaria: filosofía institucional"></button>';
+    if (!modoLogros) h += '<button class="hs core" data-id="core" style="left:48.6%;top:52.9%;--c:#0F385A" aria-label="Comunidad universitaria: filosofía institucional"></button>';
     return h + '</div>';
   }
-  function bindHub(root) {
+  function bindHub(root, onPick) {
     var hb = $('#hub', root); if (!hb) return;
     function off() { $$('.tip.show', hb).forEach(function (t) { t.classList.remove('show'); }); }
     $$('.hs', hb).forEach(function (e) {
@@ -66,7 +66,7 @@
       function on() { off(); if (t) t.classList.add('show'); }
       e.addEventListener('mouseenter', on); e.addEventListener('focus', on);
       e.addEventListener('mouseleave', off); e.addEventListener('blur', off);
-      e.addEventListener('click', function () { go(id === 'core' ? 'balance' : 'linea/' + id); });
+      e.addEventListener('click', function () { if (onPick) onPick(id); else go(id === 'core' ? 'balance' : 'linea/' + id); });
     });
     $$('[data-linea]', root).forEach(function (r) {
       r.addEventListener('mouseenter', function () { var b = $('.hs[data-id="' + r.dataset.linea + '"]', hb); if (b) { b.classList.add('act'); $('#tip-' + r.dataset.linea, hb).classList.add('show'); } });
@@ -94,7 +94,7 @@
     return all.map(function (b, i) {
       var sx = i < 3 ? -1 : 1;
       return '<button class="mod orb ' + (sx < 0 ? 'l' : 'r') + '" data-go="' + b[0] + '" style="--c:' + b[3] + ';--sx:' + sx + ';--cy:' + CY[i] + '">' +
-        '<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + IC[b[0]] + '</svg><u>0' + (i + 1) + '</u></span>' +
+        '<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + IC[b[0]] + '</svg></span>' +
         '<span class="tx"><b>' + b[1] + '</b><small>' + b[2] + '</small></span></button>';
     }).join('');
   }
@@ -123,17 +123,21 @@
     var rad = function (d) { return d * Math.PI / 180; };
     var svg = '<svg viewBox="0 0 1200 700" class="ciclo-svg" role="img" aria-label="Ciclo de la Estrategia: cinco etapas en espiral alrededor del PDI 2026-2030"><defs><clipPath id="cc"><circle cx="' + CX + '" cy="' + CY + '" r="156"/></clipPath></defs>';
     svg += '<circle class="pulse" cx="' + CX + '" cy="' + CY + '" r="162" fill="none" stroke="#22B2DE" stroke-width="2" stroke-dasharray="3 9"/>';
+    var RI = 272, R0 = 172, DR = 9;
+    var pol = function (r, ang) { return [CX + r * Math.cos(rad(ang)), CY + r * Math.sin(rad(ang))]; };
     E.forEach(function (e, i) {
-      var r = 172 + i * 15, a0 = rad(e.a), a1 = rad(e.a + 250);
-      var sx = CX + r * Math.cos(a0), sy = CY + r * Math.sin(a0), ex = CX + r * Math.cos(a1), ey = CY + r * Math.sin(a1);
-      var ix = CX + RX * Math.cos(a0), iy = CY + RY * Math.sin(a0);
+      var nx = E[(i + 1) % E.length], aN = (i + 1 < E.length ? nx.a : nx.a + 360) - 5, r0 = R0 + i * DR, r1 = R0 + (i + 1) * DR;
+      var pts = [], N = 36;
+      for (var k = 0; k <= N; k++) { var t = k / N, p = pol(r0 + (r1 - r0) * t, e.a + 3 + (aN - e.a - 3) * t); pts.push(p[0].toFixed(1) + ',' + p[1].toFixed(1)); }
+      var ex = +pts[N].split(',')[0], ey = +pts[N].split(',')[1];
+      var st = pol(r0, e.a), ic = pol(RI, e.a), ix = ic[0], iy = ic[1];
       svg += '<g class="nd" data-go="' + e.tgt + '" tabindex="0" role="link" aria-label="' + e.n + ' ' + e.t.join(' ') + '" style="--c:' + e.c + ';--d:' + (i * .25) + 's">';
-      svg += '<path class="ln" d="M' + ix.toFixed(1) + ',' + iy.toFixed(1) + ' L' + sx.toFixed(1) + ',' + sy.toFixed(1) + '" stroke="' + e.c + '"/>';
-      svg += '<path class="arc" pathLength="1" d="M' + sx.toFixed(1) + ',' + sy.toFixed(1) + ' A' + r + ',' + r + ' 0 1,1 ' + ex.toFixed(1) + ',' + ey.toFixed(1) + '" stroke="' + e.c + '"/>';
-      svg += '<circle class="dot" cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="7" fill="' + e.c + '"/>';
+      svg += '<path class="ln" d="M' + st[0].toFixed(1) + ',' + st[1].toFixed(1) + ' L' + ix.toFixed(1) + ',' + iy.toFixed(1) + '" stroke="' + e.c + '"/>';
+      svg += '<path class="arc" pathLength="1" d="M' + pts.join(' L') + '" stroke="' + e.c + '"/>';
+      svg += '<circle class="dot" cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="6" fill="' + e.c + '"/>';
       svg += '<circle class="ib" cx="' + ix.toFixed(1) + '" cy="' + iy.toFixed(1) + '" r="40" fill="#fff" stroke="' + e.c + '" stroke-width="4"/>';
       svg += '<g transform="translate(' + (ix - 20).toFixed(1) + ',' + (iy - 20).toFixed(1) + ')" fill="none" stroke="#0F385A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + ICO[e.ic] + '</g>';
-      var right = Math.cos(a0) > -0.2, tx = ix + (right ? 54 : -54), anc = right ? 'start' : 'end', ty = iy - (e.t.length - 1) * 9 - 10;
+      var right = Math.cos(rad(e.a)) > -0.2, tx = ix + (right ? 54 : -54), anc = right ? 'start' : 'end', ty = iy - (e.t.length - 1) * 9 - 10;
       svg += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="' + anc + '" class="lbl"><tspan class="num" fill="' + e.c + '" x="' + tx.toFixed(1) + '" dy="0">' + e.n + '</tspan>';
       e.t.forEach(function (ln, k) { svg += '<tspan x="' + tx.toFixed(1) + '" dy="' + (k ? 19 : 21) + '">' + ln + '</tspan>'; });
       svg += '</text></g>';
@@ -179,17 +183,17 @@
       var rows = q.items.map(function (x) {
         return '<button class="fr' + (DS.sel === x[0] ? ' sel' : '') + '" data-fx="' + x[0] + '"><i class="bd"></i><span class="nm">' + x[1] + '</span></button>';
       }).join('');
-      return '<section class="dq' + (DS.foco === k ? ' focus' : '') + '" style="--c:' + q.color + ';--tx:' + q.tx + '"><header><button class="dpill" data-q="' + k + '" title="Enfocar este cuadrante">' + q.nombre + '</button><span class="dmeta">' + q.items.length + ' factores</span><span class="dest">Estrategia · ' + q.estrategia + '</span></header><div class="rows">' + rows + '</div></section>';
+      return '<section class="dq' + (DS.foco === k ? ' focus' : '') + '" style="--c:' + q.color + ';--tx:' + q.tx + '"><header><button class="dpill" data-q="' + k + '" title="Enfocar este cuadrante">' + q.nombre + '</button><span class="dmeta">' + q.items.length + ' factores</span></header><div class="rows">' + rows + '</div></section>';
     }
     return '<div class="dctl"><span class="dl">DOFA 2026</span><input id="dq" type="search" placeholder="Buscar un factor…" aria-label="Buscar un factor">' +
       (DS.foco ? '<button class="pill" id="dfoco">Ver los 4 cuadrantes</button>' : '<span class="dhint">Toca el nombre de un cuadrante para enfocarlo</span>') + '</div>' +
       '<div class="dgrid' + (DS.foco ? ' has-focus' : '') + '"><div class="dax x1">INTERNO</div><div class="dax x2">EXTERNO</div>' + order.map(quad).join('') + '</div><div class="ddet" id="ddet">' + dofaDet() + '</div>';
   }
   function dofaDet() {
-    if (!DS.sel) return '<span>Toca un factor para destacarlo y ver a qué cuadrante y estrategia pertenece.</span>';
+    if (!DS.sel) return '<span>Toca un factor para destacarlo y ver a qué cuadrante pertenece.</span>';
     var D = P.dofa26, f, q;
     Object.keys(D).forEach(function (k) { D[k].items.forEach(function (x) { if (x[0] === DS.sel) { f = x; q = D[k]; } }); });
-    return '<span class="dchip" style="background:' + q.color + ';color:' + q.tx + '">' + q.nombre + '</span><b>' + f[1] + '</b><span>Estrategia: <strong>' + q.estrategia + '</strong></span>';
+    return '<span class="dchip" style="background:' + q.color + ';color:' + q.tx + '">' + q.nombre + '</span><b>' + f[1] + '</b>';
   }
   function bindDofa() {
     var re = function () { var v = ($('#dq') || {}).value; ctx('dofa'); if (v) { $('#dq').value = v; filtra(v); } };
@@ -212,7 +216,7 @@
     '<path d="M32 6C14 6 8 16 8 26c0 3 1 5 3 7 2 2 5 3 8 3 10 0 13-12 13-30z"/><path d="M10 32C16 22 22 16 28 12"/>',
     '<path d="M20 6v26M10 34h20M8 12h24"/><path d="M8 12l-5 10a5 5 0 0 0 10 0zM32 12l-5 10a5 5 0 0 0 10 0z"/>'
   ];
-  var PC = [['#0F385A', '#fff'], ['#E4006D', '#fff'], ['#22B2DE', '#fff'], ['#15BECE', '#0F385A'], ['#A6CE00', '#0F385A'], ['#F7B400', '#0F385A']];
+  var PC = [['#0F385A', '#fff'], ['#E4006D', '#fff'], ['#22B2DE', '#fff'], ['#8A9BB0', '#fff'], ['#A6CE00', '#0F385A'], ['#F7B400', '#0F385A']];
   function pcount(f) { var c = { O: 0, A: 0, M: 0 }; f.temas.forEach(function (t) { t[1].forEach(function (x) { c[x[1]]++; }); }); return c; }
   function pestel() {
     var F = P.pestel26, cur = F[PS.f], tot = { O: 0, A: 0, M: 0 };
@@ -252,15 +256,21 @@
   V.avances = function () {
     var cards = L.map(function (l) {
       var pm = cmiProm(l), p = pm == null ? null : Math.round(pm), nm = cmiAll(l).length;
-      return '<button class="avc" data-linea="' + l.id + '" data-go="linea/' + l.id + '" style="--c:' + l.color + '"><div class="avc-g">' + gauge(p, l.color, 74) + '<em class="avc-l">Cumplimiento CMI</em></div><div class="avc-t"><i>Línea ' + l.n + '</i><b>' + l.nombre + '</b><span>' + l.resumen + '</span><small>' + l.objetivos.length + ' objetivos · ' + nm + ' indicadores CMI</small></div><em>→</em></button>';
+      return '<button class="avc" data-linea="' + l.id + '" data-go="linea/' + l.id + '" style="--c:' + l.color + '"><div class="avc-g">' + gauge(p, l.color, 74) + '</div><div class="avc-t"><i>Línea ' + l.n + '</i><b>' + l.nombre + '</b><span>' + l.resumen + '</span><small>' + l.objetivos.length + ' objetivos · ' + nm + ' indicadores CMI</small></div><em>→</em></button>';
     }).join('');
     return '<div class="av-page"><div class="av-band"><h1>AVANCE LÍNEAS ESTRATÉGICAS 2026 ' + demoBadge() + '</h1><span class="av-hint">✦ Clic sobre cada línea del diagrama</span><button class="pill' + (S.demo ? ' on' : '') + '" id="demoBtn">Simular avance (demo)</button><button class="pill" data-go="objetivos">Objetivos estratégicos →</button></div>' +
       '<div class="av-body"><div class="av-hub">' + hub() + '</div><div class="av-cards">' + cards + '</div></div></div>';
   };
 
+  function logrosPanel(id) {
+    var l = lin(id);
+    if (!l) return '<div class="card lg-p"><h3 class="ln-h">LOGROS</h3><p class="lead">Selecciona una línea en el diagrama.</p></div>';
+    return '<div class="card accent lg-p" style="--c:' + l.color + '"><i class="eyebrow" style="color:' + l.color + '">Línea ' + l.n + '</i><h3 style="font-size:20px;margin:4px 0 8px">' + esc(l.nombre) + '</h3><p>' + esc(l.resumen) + '</p><div class="empty" style="margin-top:14px;text-align:center;font-weight:800;letter-spacing:.08em;text-transform:uppercase">Pendiente</div><p class="note" style="text-align:center">Se publicará la infografía de logros de esta línea.</p></div>';
+  }
   V.logros = function () {
-    return '<div class="eyebrow">Logros por Línea Estratégica</div><h1>Logros</h1><div class="empty" style="margin-top:18px;text-align:center;font-size:18px;font-weight:800;letter-spacing:.08em;text-transform:uppercase">Pendiente</div><p class="note" style="text-align:center">Se publicarán las infografías de los informes.</p>';
+    return '<div class="av-page"><div class="av-band"><h1>LOGROS POR LÍNEA ESTRATÉGICA 2026</h1><span class="av-hint">✦ Clic sobre cada línea del diagrama</span></div><div class="av-body"><div class="av-hub">' + hub(true) + '</div><div class="av-cards" id="lgPanel">' + logrosPanel('') + '</div></div></div>';
   };
+
 
   function seg(id) { var v = est(id); return '<div class="seg" data-m="' + id + '">' + [['0', 'Pendiente'], ['1', 'En curso'], ['2', 'Cumplida']].map(function (b) { return '<button data-v="' + b[0] + '" class="' + (v == b[0] ? 'on' : '') + '">' + b[1] + '</button>'; }).join('') + '</div>'; }
   function yearSel(id) { var y = S.anio[id] || ''; return '<select data-y="' + id + '" aria-label="Año objetivo"><option value="">Año…</option>' + [2026, 2027, 2028, 2029, 2030].map(function (a) { return '<option' + (y == a ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select>'; }
@@ -273,8 +283,10 @@
   function retosLinea(l) {
     var R = P.retos, rl = R && R.lineas && R.lineas.filter(function (x) { return lineaDe(x.nombre).id === l.id; })[0];
     if (!rl) return '';
-    var rows = rl.objetivos.map(function (o) { var v = o.real == null ? 0 : Math.min(100, o.real); return '<div class="rl-r"><p>' + esc(o.nombre) + '</p><div class="rl-b"><div class="bar" style="--c:' + l.color + '"><i data-w="' + v + '"></i></div><b>' + (o.real == null ? '—' : o.real + '%') + '</b></div></div>'; }).join('');
-    return '<h3 class="ln-h rl-h">RETOS 2026 · AVANCE REAL ' + (rl.real == null ? '—' : rl.real + '%') + '</h3>' + rows;
+    var pv = function (v) { return v == null ? '—' : Math.round(v) + '%'; }, nv = function (v) { return v == null ? '—' : v; };
+    var k = function (ic, c, v, lb) { if (v === '—') return ''; return '<div class="rt-k"><i style="background:' + c + '1f;color:' + c + '">' + ic + '</i><div><b>' + v + '</b><span>' + lb + '</span></div></div>'; };
+    return '<h3 class="ln-h rl-h">RETOS</h3><div class="rt-kp">' + k('↗', '#E4006D', pv(rl.real), 'AVANCE REAL') + k('◎', '#F7B400', pv(rl.esperado), 'AVANCE ESPERADO') + k('✔', '#A6CE00', pv(rl.cumplimiento), 'CUMPLIMIENTO') + '</div>' +
+      '<div class="rt-n"><div><b>' + nv(rl.retos) + '</b><span># RETOS</span></div><div><b>' + nv(rl.areas) + '</b><span># ÁREAS</span></div></div>';
   }
 
   V.linea = function (id) {
@@ -366,19 +378,19 @@
     var key = { cum: 'cumplimiento', real: 'real' }[PT.orden];
     list.sort(function (a, b) { if (!key) return a.nombre.localeCompare(b.nombre, 'es'); var x = a[key], y = b[key]; return (y == null ? -1 : y) - (x == null ? -1 : x); });
     var chT = '<button class="tchip' + (!PT.tipo ? ' on' : '') + '" data-ut="">Todas (' + R.unidades.length + ')</button>' + tipos.map(function (t) { return '<button class="tchip' + (PT.tipo === t ? ' on' : '') + '" data-ut="' + esc(t) + '">' + esc(t) + ' (' + R.unidades.filter(function (u) { return u.tipo === t; }).length + ')</button>'; }).join('');
-    var chO = [['cum', 'Cumplimiento'], ['real', 'Avance real'], ['az', 'A – Z']].map(function (o) { return '<button class="' + (PT.orden === o[0] ? 'on' : '') + '" data-uo="' + o[0] + '">' + o[1] + '</button>'; }).join('');
+    var chO = [['cum', 'Cumplimiento'], ['az', 'A – Z']].map(function (o) { return '<button class="' + (PT.orden === o[0] ? 'on' : '') + '" data-uo="' + o[0] + '">' + o[1] + '</button>'; }).join('');
     var chV = [['cards', 'Tarjetas'], ['tabla', 'Tabla']].map(function (o) { return '<button class="' + ((PT.vista || 'cards') === o[0] ? 'on' : '') + '" data-uv="' + o[0] + '">' + o[1] + '</button>'; }).join('');
     var cuerpo;
     if ((PT.vista || 'cards') === 'tabla') {
-      cuerpo = '<div class="ut-wrap"><table class="ut"><thead><tr><th>Unidad / área</th><th>Tipo</th><th>Avance real</th><th>Avance esperado</th><th>Diferencia</th><th>Cumplimiento</th></tr></thead><tbody>' + list.map(function (u) { return '<tr><td><b>' + esc(u.nombre) + '</b></td><td>' + esc(u.tipo) + '</td><td>' + pc0(u.real) + '</td><td>' + pc0(u.esperado) + '</td><td>' + dif(u) + '</td><td><b>' + pc0(u.cumplimiento) + '</b></td></tr>'; }).join('') + '</tbody></table></div>';
+      cuerpo = '<div class="ut-wrap"><table class="ut"><thead><tr><th>Unidad / área</th><th>Tipo</th><th>Cumplimiento</th></tr></thead><tbody>' + list.map(function (u) { return '<tr><td><b>' + esc(u.nombre) + '</b></td><td>' + esc(u.tipo) + '</td><td><b>' + pc0(u.cumplimiento) + '</b></td></tr>'; }).join('') + '</tbody></table></div>';
     } else {
       cuerpo = '<div class="ug">' + list.map(function (u) {
-        return '<article class="uc"><header><b>' + esc(u.nombre) + '</b><small>' + esc(u.tipo) + '</small></header><div class="ug2"><figure>' + sgauge(u.real, '#E4006D') + '<figcaption>Avance <b>real</b></figcaption></figure><figure>' + sgauge(u.esperado, '#F7B400') + '<figcaption>Avance <b>esperado</b></figcaption></figure></div>' +
-          '<footer><span><small>Diferencia</small><b>' + dif(u) + '</b></span><span><small>Cumplimiento</small><b>' + pc0(u.cumplimiento) + '</b></span></footer></article>';
+        return '<article class="uc"><header><b>' + esc(u.nombre) + '</b><small>' + esc(u.tipo) + '</small></header><div class="ug2 ug1"><figure>' + sgauge(u.cumplimiento, '#A6CE00') + '<figcaption><b>Cumplimiento</b></figcaption></figure></div>'+
+          '</article>';
       }).join('') + '</div>';
     }
     return psHead('unidades', R) + '<div class="pbar"><div class="pchips">' + chT + '</div><div class="seg2" style="margin-left:auto">' + chO + '</div><div class="seg2">' + chV + '</div></div>' + cuerpo +
-      '<p class="note">Diferencia = avance real − avance esperado al corte, en puntos porcentuales. El avance depende del cronograma de cada plan.</p>';
+      '<p class="note">Cumplimiento de cada unidad al corte.</p>';
   }
 
   function menuRetos(R) {
@@ -455,7 +467,7 @@
   var UCOL = { 'Rectoría': '#263A58', 'Vicerrectoría Académica': '#E4006D', 'Vicerrectoría de Crecimiento': '#F7B400', 'Vicerrectoría del Estudiante': '#22B2DE', 'Vicerrectoría Administrativa y Financiera': '#B1C900' };
   var ECOL = { 'Planeación': '#7FD0EA', 'Ejecución': '#22B2DE', 'Cierre': '#15BECE', 'Finalizado': '#4A6FA5', 'Stand by': '#8A9BB0', 'Cancelado': '#B8C2CE' };
   var EORD = ['Planeación', 'Ejecución', 'Cierre', 'Finalizado', 'Stand by', 'Cancelado'];
-  var FASEC = ['#E4006D', '#22B2DE', '#F7B400', '#A6CE00', '#15BECE', '#263A58', '#7FD0EA', '#8A9BB0'];
+  var FASEC = ['#0F385A'];
   var PYICO = {
     portafolio: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
     lineas: PICO.lineas, unidades: PICO.unidades,
@@ -525,7 +537,7 @@
       var hoy = FM.corte && Date.parse(FM.corte) >= t0 && Date.parse(FM.corte) <= t1 ? '<i class="fg-hoy" style="left:' + pos(FM.corte) + '%"><em>Corte</em></i>' : '';
       g = '<div class="fg"><div class="fg-ax"><span class="fg-n"></span><span class="fg-t">' + marcas + '</span></div>' + fs.map(function (x, i) {
         var c = FASEC[i % FASEC.length], w = Math.max(1.2, (Date.parse(x.fin) - Date.parse(x.inicio)) / sp * 100), pc = x.tareas ? Math.round(x.completadas / x.tareas * 100) : 0;
-        return '<div class="fg-r"><span class="fg-n"><b>' + esc(x.nombre) + '</b><small>' + fCorta(x.inicio) + ' → ' + fCorta(x.fin) + ' · ' + x.completadas + '/' + x.tareas + ' tareas · ' + pc + '%</small></span><span class="fg-t"><i class="fg-b" style="left:' + pos(x.inicio) + '%;width:' + w.toFixed(2) + '%;background:color-mix(in srgb,' + c + ' 30%,#fff)"><u style="width:' + pc + '%;background:' + c + '"></u></i>' + hoy + '</span></div>';
+        return '<div class="fg-r"><span class="fg-n"><b>' + esc(x.nombre) + '</b><small>' + fCorta(x.inicio) + ' → ' + fCorta(x.fin) + '</small></span><span class="fg-t"><i class="fg-b" style="left:' + pos(x.inicio) + '%;width:' + w.toFixed(2) + '%;background:color-mix(in srgb,' + c + ' 30%,#fff)"><u style="width:' + pc + '%;background:' + c + '"></u></i>' + hoy + '</span></div>';
       }).join('') + '</div>';
     } else g = '<div class="empty">Sin fases con fechas registradas.</div>';
     var tabla = function (cols, rows, vacio) { return rows.length ? '<div class="ft-w"><table class="ft"><thead><tr>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' : '<div class="empty">' + vacio + '</div>'; };
@@ -537,11 +549,10 @@
       '<h1 class="fi-h">' + esc(p.nombre) + '</h1><div class="fi-chips fi-chips3">' + chip('Unidad', p.unidad || '—', ucol(p.unidad)) + chip('Línea estratégica', l.nombre, l.color) + chip('Estado', p.estado, ec) + '</div>' +
       '<div class="fi-main"><section class="card fi-gantt"><h3>Cronograma por fases <small>la parte oscura es el avance de cada fase</small></h3>' + g + '</section>' +
       '<aside class="fi-side"><div class="fi-kp"><div style="--c:#E4006D"><small>Avance real</small><b>' + (p.real == null ? '—' : Math.round(p.real) + '%') + '</b></div><div style="--c:#F7B400"><small>Avance esperado</small><b>' + (p.esperado == null ? '—' : Math.round(p.esperado) + '%') + '</b></div><div style="--c:#0F385A"><small>SPI</small><b>' + (p.spi == null ? '—' : Math.round(p.spi * 100) + '%') + '</b></div></div>' +
-      '<div class="fi-ta"><div><b>' + t.total + '</b><small>Tareas totales</small></div><div><b>' + t.completadas + '</b><small>Completadas</small></div><div><b>' + t.proximas + '</b><small>Próximas</small></div><div><b>' + t.vencidas + '</b><small>Vencidas</small></div></div>' +
-      '<section class="card"><h3>Entregables</h3>' + (f.entregables.length ? '<ul class="fi-ul">' + f.entregables.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p class="vacio">Sin información registrada</p>') + '</section></aside></div>' +
-      '<div class="fi-3"><section class="card"><h3>Actividades del próximo mes <small>Asana</small></h3>' + tProx + '</section><section class="card"><h3>Actividades vencidas <small>Asana</small></h3>' + tVenc + '</section><section class="card"><h3>Actividades pendientes <small>' + f.pendientes.length + ' en Asana</small></h3>' + (pend ? '<ul class="fi-ul">' + pend + '</ul>' + (f.pendientes.length > 6 ? '<p class="note">y ' + (f.pendientes.length - 6) + ' más…</p>' : '') : '<p class="vacio">Sin actividades pendientes</p>') + '</section></div>' +
-      '<div class="fi-2"><section class="card"><h3>Último reporte de avance' + (rep ? ' <small>' + esc(rep.titulo) + '</small>' : '') + '</h3>' + txt(rep && rep.resumen) + '</section><section class="card"><h3>Próximos pasos</h3>' + txt(rep && rep.proximos) + '</section></div>' +
-      '<p class="note">Fuente: ' + 'Gestión de proyectos PMO' + '. Próximas = abiertas que vencen en los 30 días siguientes al corte.</p>';
+      '</aside></div>' +
+      '<div class="fi-2"><section class="card"><h3>Entregables</h3>' + (f.entregables.length ? '<ul class="fi-ul">' + f.entregables.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p class="vacio">Sin información registrada</p>') + '</section>' +
+      '<section class="card"><h3>Hitos</h3>' + (fs.length ? '<ul class="fi-ul">' + fs.slice().sort(function (x, y) { return Date.parse(x.fin) - Date.parse(y.fin); }).map(function (x) { return '<li>' + esc(x.nombre) + ' <small>' + fCorta(x.fin) + '</small></li>'; }).join('') + '</ul>' : '<p class="vacio">Sin información registrada</p>') + '</section></div>' +
+      '<p class="note">Fuente: Gestión de proyectos PMO.</p>';
   };
 
   V.balance = function () {
@@ -577,6 +588,7 @@
     }); }
     if (name === 'dofa' || name === 'pestel' || name === 'pei') ctx(name);
     if (name === 'avances') bindHub(main);
+    if (name === 'logros') bindHub(main, function (id) { $('#lgPanel').innerHTML = logrosPanel(id); $$('.hs', main).forEach(function (b) { b.classList.toggle('act', b.dataset.id === id); }); });
     if (false) $$('.cm-tg[data-rt]').forEach(function (b) { b.onclick = function () { var abre = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', abre); $$('.rt-sub[data-p="' + b.dataset.rt + '"]').forEach(function (r) { r.hidden = !abre; }); }; });
     if (name === 'planes') {
       $$('[data-ut]').forEach(function (b) { b.onclick = function () { PT.tipo = b.dataset.ut; render(); }; });

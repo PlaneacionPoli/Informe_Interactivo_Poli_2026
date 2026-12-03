@@ -121,7 +121,7 @@ def construir():
     R["institucional"] = OrderedDict((k, num(v)) for k, v in hoja(f, "institucional")[0].items())
     obj = hoja(f, "objetivos"); R["lineas"] = []
     for r in ordenar(hoja(f, "lineas"), "orden"):
-        R["lineas"].append(OrderedDict(nombre=r["linea"], retos=num(r["retos"]), real=num(r["real"]), esperado=num(r["esperado"]), cumplimiento=num(r["cumplimiento"]),
+        R["lineas"].append(OrderedDict(nombre=r["linea"], retos=num(r["retos"]), real=num(r["real"]), esperado=num(r["esperado"]), cumplimiento=num(r["cumplimiento"]), areas=num(r.get("areas")),
                                        objetivos=[OrderedDict(nombre=o["objetivo"], real=num(o["real"]), esperado=num(o["esperado"]), cumplimiento=num(o["cumplimiento"])) for o in ordenar([o for o in obj if o["linea"] == r["linea"]], "orden")]))
     R["unidades"] = [limpiar(r) for r in hoja(f, "unidades")]
     P["retos"] = R

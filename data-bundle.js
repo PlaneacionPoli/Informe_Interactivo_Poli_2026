@@ -1935,10 +1935,11 @@ window.PDI26 = {
   "lineas": [
    {
     "nombre": "Calidad e Innovación Educativa",
-    "retos": null,
+    "retos": 36,
     "real": 82,
     "esperado": null,
     "cumplimiento": null,
+    "areas": 19,
     "objetivos": [
      {
       "nombre": "Consolidar el Modelo Educativo Intergeneracional, Innovador y Multimodal.",
@@ -1962,10 +1963,11 @@ window.PDI26 = {
    },
    {
     "nombre": "Experiencia Centrada en las Personas",
-    "retos": null,
+    "retos": 40,
     "real": 82,
     "esperado": null,
     "cumplimiento": null,
+    "areas": 21,
     "objetivos": [
      {
       "nombre": "Consolidar una comunidad Poli feliz y apasionada por transformar vidas de manera positiva.",
@@ -1983,10 +1985,11 @@ window.PDI26 = {
    },
    {
     "nombre": "Expansión con Compromiso Social",
-    "retos": null,
+    "retos": 15,
     "real": 87,
     "esperado": null,
     "cumplimiento": null,
+    "areas": 10,
     "objetivos": [
      {
       "nombre": "Fortalecer el relacionamiento, posicionamiento y crecimiento en el país.",
@@ -2010,10 +2013,11 @@ window.PDI26 = {
    },
    {
     "nombre": "Desarrollo Sostenible",
-    "retos": null,
+    "retos": 18,
     "real": 76,
     "esperado": null,
     "cumplimiento": null,
+    "areas": 10,
     "objetivos": [
      {
       "nombre": "Garantizar una gestión sostenible que impacte positivamente en la comunidad y el ambiente.",
