@@ -383,12 +383,12 @@
   }
   function dif(u) { if (u.real == null || u.esperado == null) return '—'; var d = Math.round((u.real - u.esperado) * 10) / 10; return (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d).toLocaleString('es-CO') + ' pp'; }
   var UP = [
-    ['rectoria', 'Rectoría', '#0F385A', '<circle cx="12" cy="8" r="4.2"/><path d="M4 21c0-4.6 3.6-7.5 8-7.5s8 2.9 8 7.5z"/>'],
-    ['academica', 'Vicerrectoría Académica', '#E4006D', '<path d="M6 3h12a1 1 0 0 1 1 1v14H7a2 2 0 0 0-2 2V4a1 1 0 0 1 1-1z"/><path d="M5 20a2 2 0 0 0 2 2h12v-2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 8h7M9 11.5h7" stroke="#E4006D" stroke-width="1.6"/>'],
-    ['estudiante', 'Vicerrectoría del Estudiante', '#22B2DE', '<path d="M12 4 1.5 9.5 12 15l8.5-4.4V16h1.8V9.5z"/><path d="M6 13.2v3.6c0 1.5 2.7 3.2 6 3.2s6-1.7 6-3.2v-3.6L12 17z"/>'],
-    ['crecimiento', 'Vicerrectoría de Crecimiento', '#F7B400', '<path d="M3 3v18h18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M7 15l4-4.5 3 2.5 5-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'],
-    ['financiera', 'Vicerrectoría Administrativa y Financiera', '#A6CE00', '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3" fill="#A6CE00"/>'],
-    ['medellin', 'Gerencia Medellín', '#15BECE', '<path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17h-5v-4h-4v4z"/><path d="M8.5 7h2M13.5 7h2M8.5 10.5h2M13.5 10.5h2" stroke="#15BECE" stroke-width="1.8"/>']
+    ['rectoria', 'Rectoría', '#0F385A', '<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18"/>'],
+    ['academica', 'Vicerrectoría Académica', '#E4006D', '<path d="M12 6C10 4.4 7 4 4 4.5V18c3-.5 6-.1 8 1.5 2-1.6 5-2 8-1.5V4.5C17 4 14 4.4 12 6zM12 6v13.5"/>'],
+    ['estudiante', 'Vicerrectoría del Estudiante', '#22B2DE', '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.3"/><path d="M17 14c2.6 0 4.5 1.9 4.5 4.5"/>'],
+    ['crecimiento', 'Vicerrectoría de Crecimiento', '#F7B400', '<path d="M12 3c3.5 2 5 5.5 4.5 10l-2 2.5h-5L7.5 13C7 8.5 8.5 5 12 3z"/><circle cx="12" cy="9.5" r="1.6"/><path d="M9.5 15.5 7 19l3-.8M14.5 15.5 17 19l-3-.8M12 17v4"/>'],
+    ['financiera', 'Vicerrectoría Administrativa y Financiera', '#7FA800', '<path d="M3 7a2 2 0 0 1 2-2h13v3"/><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="16.5" cy="13.5" r="1.4"/>'],
+    ['medellin', 'Gerencia Medellín', '#15BECE', '<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/>']
   ];
   function ssUnidades(R) {
     var claves = ['rectoria', 'vicerrectoria academica', 'vicerrectoria del estudi', 'vicerrectoria de crecimi', 'vicerrectoria administra', 'gerencia medellin'];
@@ -397,8 +397,11 @@
     var resto = R.unidades.filter(function (u) { return usados.indexOf(u) < 0; }).sort(function (a, b) { return (b.cumplimiento == null ? -1 : b.cumplimiento) - (a.cumplimiento == null ? -1 : a.cumplimiento); });
     var tiles = UP.map(function (d, i) {
       var u = main[i]; if (!u) return '';
-      var esR = i === 0, open = PT.rect;
-      return '<' + (esR ? 'button' : 'div') + ' class="ut-t' + (esR ? ' ut-btn' + (open ? ' on' : '') : '') + '"' + (esR ? ' id="utRect" aria-expanded="' + !!open + '"' : '') + ' style="--c:' + d[2] + '"><b>' + esc(d[1]) + '</b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + d[3] + '</svg><strong>' + (u.cumplimiento == null ? '—' : Math.round(u.cumplimiento) + '%') + '</strong>' + '<small' + (esR ? '' : ' style="visibility:hidden"') + '>' + (esR ? (open ? 'Ocultar' : 'Ver las demás unidades') : '·') + '</small>' + '</' + (esR ? 'button' : 'div') + '>';
+      var esR = i === 0, open = PT.rect, c = u.cumplimiento, v = c == null ? 0 : Math.min(100, c);
+      var ring = '<svg class="ut-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="' + d[2] + '" stroke-opacity=".14" stroke-width="7"/><circle cx="50" cy="50" r="44" fill="none" stroke="' + d[2] + '" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="' + v + ' 100" transform="rotate(-90 50 50)"/><svg x="28" y="28" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="' + d[2] + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + d[3] + '</svg></svg>';
+      var tag = esR ? 'button' : 'div';
+      return '<' + tag + ' class="ut-t' + (esR ? ' ut-btn' + (open ? ' on' : '') : '') + '"' + (esR ? ' id="utRect" aria-expanded="' + !!open + '"' : '') + ' style="--c:' + d[2] + '">' + ring + '<strong>' + (c == null ? '—' : Math.round(c) + '<em>%</em>') + '</strong><b>' + esc(d[1]) + '</b>' +
+        (esR ? '<span class="ut-more">' + (open ? '− Ocultar unidades' : '+ ' + (R.unidades.length - 6) + ' unidades') + '</span>' : '<span class="ut-more" style="visibility:hidden">·</span>') + '</' + tag + '>';
     }).join('');
     var det = '';
     if (PT.rect && resto.length) {

@@ -969,3 +969,17 @@ body:has(.ln-band) .blob.a,body:has(.ln-band) .blob.b{opacity:.9}
 @media(max-width:1100px){.ut-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.ut-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ut-g{max-width:1400px}.ut-t{min-height:250px}.ut-t svg{width:64px;height:64px}.ut-t b{font-size:14px}.ut-t strong{font-size:40px}
+
+/* Unidad · Área: fichas con anillo de progreso (propuesta 2) */
+.ut-t{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 9%,#fff),#fff 62%);color:var(--navy);border:1.5px solid color-mix(in srgb,var(--c) 28%,transparent);border-top:6px solid var(--c);border-radius:26px;padding:22px 12px 16px;gap:6px;min-height:270px;justify-content:flex-start;box-shadow:0 10px 26px rgba(15,56,90,.08);transition:transform .25s,box-shadow .25s}
+.ut-t:hover{transform:translateY(-5px);box-shadow:0 18px 34px color-mix(in srgb,var(--c) 28%,transparent)}
+.ut-ring{width:118px;height:118px;flex:none}
+.ut-t strong{font-size:40px;font-weight:900;color:var(--c);line-height:1;margin-top:4px}
+.ut-t strong em{font-style:normal;font-size:20px;margin-left:1px}
+.ut-t b{font-size:13.5px;font-weight:800;color:var(--navy);line-height:1.25}
+.ut-t svg{width:auto;height:auto}
+.ut-ring{width:118px;height:118px}
+.ut-more{margin-top:auto;font-size:10.5px;font-weight:900;letter-spacing:.04em;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);border-radius:99px;padding:5px 12px}
+.ut-btn{border-color:color-mix(in srgb,var(--c) 40%,transparent);border-top-color:var(--c);cursor:pointer}
+.ut-btn:hover,.ut-btn.on{transform:translateY(-5px);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 35%,transparent),0 18px 34px color-mix(in srgb,var(--c) 30%,transparent);border-color:var(--c)}
+.ut-btn.on .ut-more{background:var(--c);color:#fff}
