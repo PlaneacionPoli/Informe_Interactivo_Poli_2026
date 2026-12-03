@@ -283,19 +283,17 @@
   function retosLinea(l) {
     var R = P.retos, rl = R && R.lineas && R.lineas.filter(function (x) { return lineaDe(x.nombre).id === l.id; })[0];
     if (!rl) return '';
-    var pv = function (v) { return v == null ? '—' : Math.round(v) + '%'; }, nv = function (v) { return v == null ? '—' : v; };
-    var k = function (ic, c, v, lb) { if (v === '—') return ''; return '<div class="rt-k"><i style="background:' + c + '1f;color:' + c + '">' + ic + '</i><div><b>' + v + '</b><span>' + lb + '</span></div></div>'; };
-    return '<h3 class="ln-h rl-h">RETOS</h3><div class="rt-kp">' + k('↗', '#E4006D', pv(rl.real), 'AVANCE REAL') + k('◎', '#F7B400', pv(rl.esperado), 'AVANCE ESPERADO') + k('✔', '#A6CE00', pv(rl.cumplimiento), 'CUMPLIMIENTO') + '</div>' +
-      '<div class="rt-n"><div><b>' + nv(rl.retos) + '</b><span># RETOS</span></div><div><b>' + nv(rl.areas) + '</b><span># ÁREAS</span></div></div>';
+    var nv = function (v) { return v == null ? '—' : v; };
+    return '<h3 class="ln-h rl-h">AVANCE DE RETOS</h3><div class="rt-n"><div><b>' + nv(rl.retos) + '</b><span># RETOS</span></div><div><b>' + nv(rl.areas) + '</b><span># ÁREAS</span></div></div>';
   }
 
   V.linea = function (id) {
     var l = lin(id); if (!l) return V.home();
     var ind = cmiAll(l), prom = cmiProm(l), real = pavg(l, 'real'), esp = pavg(l, 'esperado'), nP = pr().filter(function (p) { return p.linea === l.id; }).length;
     var h = '<div class="ln-band" style="--c:' + l.color + '"><span class="ln-no">0' + l.n + '</span><h1>' + l.nombre.toUpperCase() + '</h1><button class="pill" data-go="avances">← Líneas</button></div>' +
-      '<div class="ln-top"><div class="card"><h3 class="ln-h">AVANCE</h3><div class="tiles" style="margin:6px 0 14px">' + tile('◔', 'Avance real', real == null ? '—' : real + '%', '#22B2DE') + tile('◐', 'Avance esperado', esp == null ? '—' : esp + '%', '#F7B400') + tile('⚑', 'Cumplimiento CMI', prom == null ? '—' : Math.round(prom) + '%', '#A6CE00') + '</div>' + retosLinea(l) +
+      '<div class="ln-top"><div class="card"><h3 class="ln-h ln-c">AVANCE</h3><div class="tiles" style="margin:6px 0 14px">' + tile('◔', 'Avance real', real == null ? '—' : real + '%', '#22B2DE') + tile('◐', 'Avance esperado', esp == null ? '—' : esp + '%', '#F7B400') + tile('⚑', 'Cumplimiento CMI', prom == null ? '—' : Math.round(prom) + '%', '#A6CE00') + '</div>' + retosLinea(l) +
       '</div>' +
-      '<div class="card accent" style="--c:' + l.color + '"><h3 class="ln-h">PROYECTOS ESTRATÉGICOS · ' + nP + '</h3><div id="gwrap">' + gantt(pr().filter(function (p) { return p.linea === l.id; })) + '</div><p class="ln-more"><button class="pill" data-go="proyectos">Ver más →</button></p></div></div>' +
+      '<div class="card accent" style="--c:' + l.color + '"><h3 class="ln-h ln-c">PROYECTOS ESTRATÉGICOS · ' + nP + '</h3><div id="gwrap">' + gantt(pr().filter(function (p) { return p.linea === l.id; })) + '</div><p class="ln-more"><button class="pill" data-go="proyectos">Ver más →</button></p></div></div>' +
       '<div class="ln-cmi" style="--c:' + l.color + '">CMI ESTRATÉGICO</div><div class="ln-objs">';
     l.objetivos.forEach(function (o) {
       var rows = ind.filter(function (x) { return objDe(l, x.objetivo) === o; });
@@ -451,8 +449,8 @@
       var l = lin(p.linea) || { color: '#0F385A', n: '' }, st = pd(p.inicio), en = pd(p.fin), real = Math.max(0, Math.min(100, p.real || 0));
       return '<button class="gr' + (PJ.sel === p._i ? ' sel' : '') + '" data-pi="' + p._i + '" style="--c:' + l.color + '"><span class="gn">' + esc(p.nombre) + '</span><span class="gt"><i class="gb" style="left:' + pc(st) + '%;width:' + Math.max(1.2, (en - st) / W * 100).toFixed(2) + '%"><u style="width:' + real + '%"></u><b>' + Math.round(real) + '%</b></i></span></button>';
     }).join('');
-    var today = isNaN(seg) ? '' : '<span class="gtoday" style="left:' + pc(seg) + '%"><em>Seguimiento ' + fdate(P.proyectosMeta.seguimiento) + '</em></span>';
-    return '<div class="gantt"><div class="gax"><span class="gn"></span><span class="gt">' + ticks + '</span></div><div class="gbody">' + rows + '<div class="gover"><span class="gn"></span><span class="gt">' + today + '</span></div></div></div>';
+    var today = isNaN(seg) ? '' : '<span class="gtoday" style="left:' + pc(seg) + '%"></span>';
+    return '<div class="gantt"><div class="gax"><span class="gn"></span><span class="gt">' + ticks + '</span></div><div class="gbody">' + rows + '<div class="gover"><span class="gn"></span><span class="gt">' + today + '</span></div></div>' + (today ? '<div class="gfoot"><i></i>Seguimiento al ' + fdate(P.proyectosMeta.seguimiento) + '</div>' : '') + '</div>';
   }
   function prjDetail(i) {
     var p = pr()[i]; if (!p) return '<span class="note" style="margin:0">Toca un proyecto de la línea de tiempo para ver su avance.</span>';

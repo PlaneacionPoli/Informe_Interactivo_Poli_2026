@@ -913,3 +913,11 @@ body:has(.ln-band) .blob.a,body:has(.ln-band) .blob.b{opacity:.9}
 .ug1{grid-template-columns:1fr!important;justify-items:center}
 .card .rl-h,.card .rt-kp,.card .rt-n{width:100%}
 .rt-k{flex:0 1 210px}.rt-k i{width:40px}
+
+.ln-c{text-align:center}
+.ln-top .tiles{justify-content:center}
+.ln-top .tile{text-align:center}
+.rl-h{text-align:center}
+.gfoot{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11px;font-weight:800;color:#E4006D}
+.gfoot i{display:inline-block;width:0;height:14px;border-left:2px dashed #E4006D}
+.gtoday em{display:none}
