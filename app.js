@@ -258,7 +258,7 @@
       var pm = cmiProm(l), p = pm == null ? null : Math.round(pm), nm = cmiAll(l).length;
       return '<button class="avc" data-linea="' + l.id + '" data-go="linea/' + l.id + '" style="--c:' + l.color + '"><div class="avc-g">' + gauge(p, l.color, 74) + '</div><div class="avc-t"><i>Línea ' + l.n + '</i><b>' + l.nombre + '</b><span>' + l.resumen + '</span><small>' + l.objetivos.length + ' objetivos · ' + nm + ' indicadores CMI</small></div><em>→</em></button>';
     }).join('');
-    return '<div class="av-page"><div class="av-band"><h1>AVANCE LÍNEAS ESTRATÉGICAS 2026 ' + demoBadge() + '</h1><span class="av-hint">✦ Clic sobre cada línea del diagrama</span><button class="pill' + (S.demo ? ' on' : '') + '" id="demoBtn">Simular avance (demo)</button><button class="pill" data-go="objetivos">Objetivos estratégicos →</button></div>' +
+    return '<div class="av-page"><div class="av-band"><h1>AVANCE LÍNEAS ESTRATÉGICAS 2026</h1><span class="av-hint">✦ Clic sobre cada línea del diagrama</span><button class="pill" data-go="objetivos">Objetivos estratégicos →</button></div>' +
       '<div class="av-body"><div class="av-hub">' + hub() + '</div><div class="av-cards">' + cards + '</div></div></div>';
   };
 
@@ -306,13 +306,25 @@
     return h;
   };
 
+  var nrm = function (t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, '').slice(0, 40); };
   V.objetivos = function () {
-    var h = '<div class="eyebrow">Objetivos Estratégicos</div><h1>10 Objetivos, 4 Líneas</h1><p class="lead">Los Objetivos operacionalizan cada Línea en planes, proyectos e indicadores.</p><div class="tabs"><button class="pill on" data-f="all">Todos</button>' +
-      L.map(function (l) { return '<button class="pill" data-f="' + l.id + '" style="border-color:' + l.color + '">' + l.n + ' · ' + l.nombre + '</button>'; }).join('') + '</div><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))" id="objs">';
-    var n = 0;
-    L.forEach(function (l) { l.objetivos.forEach(function (o, i) { n++; h += '<div class="card accent" data-l="' + l.id + '" style="--c:' + l.color + '"><div class="eyebrow" style="color:' + l.color + '">Objetivo ' + n + ' · Línea ' + l.n + '</div><h3>' + o.nombre + '</h3><ul>' + o.metas.map(function (m) { return '<li>' + m + '</li>'; }).join('') + '</ul><div style="margin-top:12px;font-size:11px;display:flex;justify-content:space-between"><span>Avance</span><b>' + pctObj(o) + '%</b></div>' + bar(pctObj(o), l.color) + '</div>'; }); });
-    return h + '</div>';
+    var R = P.retos, n = 0;
+    var cols = L.map(function (l) {
+      var rl = R && R.lineas.filter(function (x) { return lineaDe(x.nombre).id === l.id; })[0], ind = cmiAll(l);
+      var cards = l.objetivos.map(function (o) {
+        n++;
+        var rows = ind.filter(function (x) { return objDe(l, x.objetivo) === o && x.cumplimiento != null; });
+        var cmi = rows.length ? Math.round(rows.reduce(function (a, x) { return a + x.cumplimiento; }, 0) / rows.length) : null;
+        var ro = rl && rl.objetivos.filter(function (x) { return nrm(x.nombre) === nrm(o.nombre); })[0], rr = ro && ro.real != null ? Math.round(ro.real) : null;
+        var m = function (v, lb) { return '<div class="ob-m"><b>' + (v == null ? '—' : v + '%') + '</b><small>' + lb + '</small></div>'; };
+        return '<article class="ob-c" style="--c:' + l.color + '"><div class="ob-n">' + n + '</div><h3>' + esc(o.nombre) + '</h3><div class="ob-ms">' + m(cmi, 'Cumplimiento CMI') + m(rr, 'Avance de retos') + '</div>' +
+          '<div class="ob-i">' + (rows.length ? rows.length + (rows.length === 1 ? ' indicador CMI con dato' : ' indicadores CMI con dato') : 'Sin indicadores CMI asociados') + '</div><details><summary>' + o.metas.length + ' meta' + (o.metas.length === 1 ? '' : 's') + ' estratégica' + (o.metas.length === 1 ? '' : 's') + '</summary><ul>' + o.metas.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></details></article>';
+      }).join('');
+      return '<section class="ob-col" style="--c:' + l.color + '"><header><span>' + l.n + '</span><b>' + esc(l.nombre) + '</b><small>' + l.objetivos.length + ' objetivos</small></header>' + cards + '</section>';
+    }).join('');
+    return '<div class="eyebrow">Objetivos Estratégicos</div><h1>10 Objetivos, 4 Líneas</h1><p class="lead">Cada línea se despliega en sus objetivos, con su cumplimiento del CMI y el avance de los retos. Abre un objetivo para ver sus metas.</p><div class="ob-grid">' + cols + '</div><div class="tabs"><button class="pill" data-go="avances">← Avance líneas</button></div>';
   };
+
 
   /* ---------- Reporte anual institucional · Retos (SGING: Plan de retos.xlsx) ---------- */
   function nivelRetos(c) { return c == null ? 'Sin dato' : c < 80 ? 'Peligro' : c < 95 ? 'Alerta' : c <= 100 ? 'Cumplimiento' : 'Sobrecumplimiento'; }
@@ -610,8 +622,6 @@
     }
     $$('.step').forEach(function (s) { s.onclick = function () { s.classList.toggle('on'); }; });
     $$('.pst').forEach(function (s) { s.onclick = function () { s.classList.toggle('on'); }; });
-    var db = $('#demoBtn'); if (db) db.onclick = function () { S.demo = !S.demo; render(); };
-    var tabs = $$('[data-f]'); tabs.forEach(function (b) { b.onclick = function () { tabs.forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); $$('#objs .card').forEach(function (c) { c.style.display = (b.dataset.f === 'all' || c.dataset.l === b.dataset.f) ? '' : 'none'; }); }; });
     $$('.seg button').forEach(function (b) { b.onclick = function () { if (S.demo) { S.demo = false; } S.estado[b.parentNode.dataset.m] = +b.dataset.v; save(); var y = main.scrollTop; render(); main.scrollTop = y; }; });
     $$('select[data-y]').forEach(function (s) { s.onchange = function () { S.anio[s.dataset.y] = s.value; save(); }; });
     var pf = $('#pf'); if (pf) pf.onsubmit = function (e) { e.preventDefault(); var f = new FormData(pf), o = ''; L.forEach(function (l) { l.objetivos.forEach(function (x) { if (x.id === f.get('o')) o = x.nombre; }); }); S.proyectos.push({ n: f.get('n'), l: f.get('l'), o: o }); save(); render(); };
