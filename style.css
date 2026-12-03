@@ -955,3 +955,17 @@ body:has(.ln-band) .blob.a,body:has(.ln-band) .blob.b{opacity:.9}
 .ub-leg{display:flex;gap:18px;justify-content:center;margin-top:12px;font-size:11px;font-weight:700;color:var(--mut)}
 .ub-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 @media(max-width:700px){.ub-r{grid-template-columns:1fr 50px}.ub-bar{grid-column:1/-1;grid-row:2}}
+
+/* Unidad · Área: 6 fichas principales */
+.ut-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;max-width:1200px;margin:22px auto 0}
+.ut-t{background:var(--c);color:#fff;border-radius:22px;padding:16px 10px 14px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;text-align:center;min-height:220px;box-shadow:0 10px 24px color-mix(in srgb,var(--c) 30%,transparent)}
+.ut-t b{font-size:13px;font-weight:800;line-height:1.2}
+.ut-t svg{width:54px;height:54px}
+.ut-t strong{font-size:36px;font-weight:900;line-height:1}
+.ut-t small{font-size:10px;font-weight:800;letter-spacing:.04em;opacity:.9}
+.ut-btn{cursor:pointer;border:3px solid transparent;transition:.2s}
+.ut-btn:hover,.ut-btn.on{transform:translateY(-4px);border-color:#fff;box-shadow:0 0 0 3px var(--c),0 14px 30px color-mix(in srgb,var(--c) 40%,transparent)}
+.ut-h{text-align:center;margin:28px 0 4px;font-size:15px;color:var(--navy)}
+@media(max-width:1100px){.ut-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.ut-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ut-g{max-width:1400px}.ut-t{min-height:250px}.ut-t svg{width:64px;height:64px}.ut-t b{font-size:14px}.ut-t strong{font-size:40px}

@@ -382,25 +382,32 @@
     return '<svg viewBox="0 0 120 72" class="sg"><path d="' + d + '" fill="none" stroke="rgba(15,56,90,.1)" stroke-width="13" stroke-linecap="round"/>' + (v == null ? '' : '<path class="sg-v" d="' + d + '" pathLength="100" fill="none" stroke="' + color + '" stroke-width="13" stroke-linecap="round" stroke-dasharray="' + Math.min(100, v) + ' 100"/>') + '<text x="60" y="58" text-anchor="middle" font-size="25" font-weight="900" fill="#0F385A">' + (v == null ? '—' : Math.round(v) + '%') + '</text></svg>';
   }
   function dif(u) { if (u.real == null || u.esperado == null) return '—'; var d = Math.round((u.real - u.esperado) * 10) / 10; return (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d).toLocaleString('es-CO') + ' pp'; }
+  var UP = [
+    ['rectoria', 'Rectoría', '#0F385A', '<circle cx="12" cy="8" r="4.2"/><path d="M4 21c0-4.6 3.6-7.5 8-7.5s8 2.9 8 7.5z"/>'],
+    ['academica', 'Vicerrectoría Académica', '#E4006D', '<path d="M6 3h12a1 1 0 0 1 1 1v14H7a2 2 0 0 0-2 2V4a1 1 0 0 1 1-1z"/><path d="M5 20a2 2 0 0 0 2 2h12v-2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 8h7M9 11.5h7" stroke="#E4006D" stroke-width="1.6"/>'],
+    ['estudiante', 'Vicerrectoría del Estudiante', '#22B2DE', '<path d="M12 4 1.5 9.5 12 15l8.5-4.4V16h1.8V9.5z"/><path d="M6 13.2v3.6c0 1.5 2.7 3.2 6 3.2s6-1.7 6-3.2v-3.6L12 17z"/>'],
+    ['crecimiento', 'Vicerrectoría de Crecimiento', '#F7B400', '<path d="M3 3v18h18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M7 15l4-4.5 3 2.5 5-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'],
+    ['financiera', 'Vicerrectoría Administrativa y Financiera', '#A6CE00', '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3" fill="#A6CE00"/>'],
+    ['medellin', 'Gerencia Medellín', '#15BECE', '<path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17h-5v-4h-4v4z"/><path d="M8.5 7h2M13.5 7h2M8.5 10.5h2M13.5 10.5h2" stroke="#15BECE" stroke-width="1.8"/>']
+  ];
   function ssUnidades(R) {
-    var tipos = []; R.unidades.forEach(function (u) { if (u.tipo && tipos.indexOf(u.tipo) < 0) tipos.push(u.tipo); });
-    var list = R.unidades.filter(function (u) { return !PT.tipo || u.tipo === PT.tipo; }).slice();
-    var key = { cum: 'cumplimiento', real: 'real' }[PT.orden];
-    list.sort(function (a, b) { if (!key) return a.nombre.localeCompare(b.nombre, 'es'); var x = a[key], y = b[key]; return (y == null ? -1 : y) - (x == null ? -1 : x); });
-    var chT = '<button class="tchip' + (!PT.tipo ? ' on' : '') + '" data-ut="">Todas (' + R.unidades.length + ')</button>' + tipos.map(function (t) { return '<button class="tchip' + (PT.tipo === t ? ' on' : '') + '" data-ut="' + esc(t) + '">' + esc(t) + ' (' + R.unidades.filter(function (u) { return u.tipo === t; }).length + ')</button>'; }).join('');
-    var chO = [['cum', 'Cumplimiento'], ['az', 'A – Z']].map(function (o) { return '<button class="' + (PT.orden === o[0] ? 'on' : '') + '" data-uo="' + o[0] + '">' + o[1] + '</button>'; }).join('');
-    var chV = [['cards', 'Barras'], ['tabla', 'Tabla']].map(function (o) { return '<button class="' + ((PT.vista || 'cards') === o[0] ? 'on' : '') + '" data-uv="' + o[0] + '">' + o[1] + '</button>'; }).join('');
-    var cuerpo;
-    if ((PT.vista || 'cards') === 'tabla') {
-      cuerpo = '<div class="ut-wrap"><table class="ut"><thead><tr><th>Unidad / área</th><th>Tipo</th><th>Cumplimiento</th></tr></thead><tbody>' + list.map(function (u) { return '<tr><td><b>' + esc(u.nombre) + '</b></td><td>' + esc(u.tipo) + '</td><td><b>' + pc0(u.cumplimiento) + '</b></td></tr>'; }).join('') + '</tbody></table></div>';
-    } else {
-      cuerpo = '<div class="ub">' + list.map(function (u) {
+    var claves = ['rectoria', 'vicerrectoria academica', 'vicerrectoria del estudi', 'vicerrectoria de crecimi', 'vicerrectoria administra', 'gerencia medellin'];
+    var main = claves.map(function (k) { return R.unidades.filter(function (u) { return nrm(u.nombre) === nrm(k) || nrm(u.nombre).indexOf(nrm(k)) === 0; })[0]; });
+    var usados = main.filter(Boolean);
+    var resto = R.unidades.filter(function (u) { return usados.indexOf(u) < 0; }).sort(function (a, b) { return (b.cumplimiento == null ? -1 : b.cumplimiento) - (a.cumplimiento == null ? -1 : a.cumplimiento); });
+    var tiles = UP.map(function (d, i) {
+      var u = main[i]; if (!u) return '';
+      var esR = i === 0, open = PT.rect;
+      return '<' + (esR ? 'button' : 'div') + ' class="ut-t' + (esR ? ' ut-btn' + (open ? ' on' : '') : '') + '"' + (esR ? ' id="utRect" aria-expanded="' + !!open + '"' : '') + ' style="--c:' + d[2] + '"><b>' + esc(d[1]) + '</b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + d[3] + '</svg><strong>' + (u.cumplimiento == null ? '—' : Math.round(u.cumplimiento) + '%') + '</strong>' + '<small' + (esR ? '' : ' style="visibility:hidden"') + '>' + (esR ? (open ? 'Ocultar' : 'Ver las demás unidades') : '·') + '</small>' + '</' + (esR ? 'button' : 'div') + '>';
+    }).join('');
+    var det = '';
+    if (PT.rect && resto.length) {
+      det = '<h3 class="ut-h">Unidades adscritas a Rectoría</h3><div class="ub">' + resto.map(function (u) {
         var c = u.cumplimiento, col = NIVC[nivelRetos(c)] || '#9AA9BA';
         return '<div class="ub-r"><div class="ub-n"><b>' + esc(u.nombre) + '</b><small>' + esc(u.tipo) + '</small></div><div class="ub-bar"><i style="width:' + (c == null ? 0 : Math.min(100, c)) + '%;background:' + col + '"></i></div><span class="ub-v" style="color:' + col + '">' + pc0(c) + '</span></div>';
-      }).join('') + '</div><div class="ub-leg"><span><i style="background:' + NIVC.Peligro + '"></i>Peligro &lt; 80%</span><span><i style="background:' + NIVC.Alerta + '"></i>Alerta 80–95%</span><span><i style="background:' + NIVC.Cumplimiento + '"></i>Cumplimiento ≥ 95%</span></div>';
+      }).join('') + '</div>';
     }
-    return psHead('unidades', R) + '<div class="pbar"><div class="pchips">' + chT + '</div><div class="seg2" style="margin-left:auto">' + chO + '</div><div class="seg2">' + chV + '</div></div>' + cuerpo +
-      '<p class="note">Cumplimiento de cada unidad al corte.</p>';
+    return psHead('unidades', R) + '<div class="ut-g">' + tiles + '</div>' + det + '<p class="note" style="text-align:center">Cumplimiento de cada unidad al corte. Toca Rectoría para ver las demás unidades.</p>';
   }
 
   function menuRetos(R) {
@@ -601,9 +608,7 @@
     if (name === 'logros') bindHub(main, function (id) { $('#lgPanel').innerHTML = logrosPanel(id); $$('.hs', main).forEach(function (b) { b.classList.toggle('act', b.dataset.id === id); }); });
     if (false) $$('.cm-tg[data-rt]').forEach(function (b) { b.onclick = function () { var abre = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', abre); $$('.rt-sub[data-p="' + b.dataset.rt + '"]').forEach(function (r) { r.hidden = !abre; }); }; });
     if (name === 'planes') {
-      $$('[data-ut]').forEach(function (b) { b.onclick = function () { PT.tipo = b.dataset.ut; render(); }; });
-      $$('[data-uo]').forEach(function (b) { b.onclick = function () { PT.orden = b.dataset.uo; render(); }; });
-      $$('[data-uv]').forEach(function (b) { b.onclick = function () { PT.vista = b.dataset.uv; render(); }; });
+      $$('#utRect').forEach(function (b) { b.onclick = function () { PT.rect = !PT.rect; var y = main.scrollTop; render(); main.scrollTop = y; }; });
       var st = $('.ob-stage');
       if (st) { var marca = function (id, on) { $$('.ob-blk', st).forEach(function (c) { c.classList.toggle('act', on && c.dataset.linea === id); c.classList.toggle('dim', on && c.dataset.linea !== id); }); $$('.hs', st).forEach(function (h) { h.classList.toggle('act', on && h.dataset.id === id); }); };
         $$('.hs', st).forEach(function (h) { h.onmouseenter = function () { marca(h.dataset.id, true); }; h.onmouseleave = function () { marca('', false); }; });
