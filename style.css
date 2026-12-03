@@ -983,3 +983,17 @@ body:has(.ln-band) .blob.a,body:has(.ln-band) .blob.b{opacity:.9}
 .ut-btn{border-color:color-mix(in srgb,var(--c) 40%,transparent);border-top-color:var(--c);cursor:pointer}
 .ut-btn:hover,.ut-btn.on{transform:translateY(-5px);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 35%,transparent),0 18px 34px color-mix(in srgb,var(--c) 30%,transparent);border-color:var(--c)}
 .ut-btn.on .ut-more{background:var(--c);color:#fff}
+
+/* Unidad · Área: mapa radial */
+.um-wrap{width:100%;max-width:1250px;margin:0 auto}
+.um{width:100%;height:auto;max-height:calc(100vh - 290px);display:block;font-family:'Montserrat',sans-serif}
+.um-l{font-weight:800}.um-v{font-weight:900}
+.um-h{font-weight:900;fill:#0F385A;opacity:.6;letter-spacing:.04em}
+.um-c{cursor:pointer;outline:none}
+.um-c:hover circle:first-child,.um-c:focus-visible circle:first-child{fill-opacity:.12}
+.um-c:hover .um-h{opacity:1}
+.um-ln{stroke-width:2;stroke-opacity:.35;stroke-linecap:round;animation:umf .6s both;animation-delay:var(--d)}
+.um-n{animation:umf .6s both;animation-delay:var(--d)}
+.um-arc{transition:stroke-dasharray 1s}
+@keyframes umf{from{opacity:0}to{opacity:1}}
+.um{max-height:calc(100vh - 250px)}

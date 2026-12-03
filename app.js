@@ -395,22 +395,43 @@
     var main = claves.map(function (k) { return R.unidades.filter(function (u) { return nrm(u.nombre) === nrm(k) || nrm(u.nombre).indexOf(nrm(k)) === 0; })[0]; });
     var usados = main.filter(Boolean);
     var resto = R.unidades.filter(function (u) { return usados.indexOf(u) < 0; }).sort(function (a, b) { return (b.cumplimiento == null ? -1 : b.cumplimiento) - (a.cumplimiento == null ? -1 : a.cumplimiento); });
-    var tiles = UP.map(function (d, i) {
-      var u = main[i]; if (!u) return '';
-      var esR = i === 0, open = PT.rect, c = u.cumplimiento, v = c == null ? 0 : Math.min(100, c);
-      var ring = '<svg class="ut-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="' + d[2] + '" stroke-opacity=".14" stroke-width="7"/><circle cx="50" cy="50" r="44" fill="none" stroke="' + d[2] + '" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="' + v + ' 100" transform="rotate(-90 50 50)"/><svg x="28" y="28" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="' + d[2] + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + d[3] + '</svg></svg>';
-      var tag = esR ? 'button' : 'div';
-      return '<' + tag + ' class="ut-t' + (esR ? ' ut-btn' + (open ? ' on' : '') : '') + '"' + (esR ? ' id="utRect" aria-expanded="' + !!open + '"' : '') + ' style="--c:' + d[2] + '">' + ring + '<strong>' + (c == null ? '—' : Math.round(c) + '<em>%</em>') + '</strong><b>' + esc(d[1]) + '</b>' +
-        (esR ? '<span class="ut-more">' + (open ? '− Ocultar unidades' : '+ ' + (R.unidades.length - 6) + ' unidades') + '</span>' : '<span class="ut-more" style="visibility:hidden">·</span>') + '</' + tag + '>';
-    }).join('');
-    var det = '';
-    if (PT.rect && resto.length) {
-      det = '<h3 class="ut-h">Unidades adscritas a Rectoría</h3><div class="ub">' + resto.map(function (u) {
-        var c = u.cumplimiento, col = NIVC[nivelRetos(c)] || '#9AA9BA';
-        return '<div class="ub-r"><div class="ub-n"><b>' + esc(u.nombre) + '</b><small>' + esc(u.tipo) + '</small></div><div class="ub-bar"><i style="width:' + (c == null ? 0 : Math.min(100, c)) + '%;background:' + col + '"></i></div><span class="ub-v" style="color:' + col + '">' + pc0(c) + '</span></div>';
-      }).join('') + '</div>';
+    var CX = 600, CY = 350, rad = function (d) { return d * Math.PI / 180; };
+    var wrap = function (t, n) { var w = String(t).split(' '), ls = [], cur = ''; w.forEach(function (x) { if ((cur + ' ' + x).trim().length > n && cur) { ls.push(cur); cur = x; } else cur = (cur + ' ' + x).trim(); }); if (cur) ls.push(cur); return ls; };
+    var label = function (x, y, t, n, sz, col) { return '<text text-anchor="middle" class="um-l" font-size="' + sz + '" fill="' + col + '">' + wrap(t, n).map(function (l, k) { return '<tspan x="' + x.toFixed(1) + '" y="' + (y + k * (sz + 3)).toFixed(1) + '">' + esc(l) + '</tspan>'; }).join('') + '</text>'; };
+    var node = function (x, y, r, col, c, icon, big) {
+      var v = c == null ? 0 : Math.min(100, c), k = 2 * Math.PI * r;
+      var g = '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" fill="#fff" stroke="' + col + '" stroke-opacity=".16" stroke-width="' + (big ? 10 : 8) + '"/>' +
+        '<circle class="um-arc" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="' + (big ? 10 : 8) + '" stroke-linecap="round" stroke-dasharray="' + (k * v / 100).toFixed(1) + ' ' + k.toFixed(1) + '" transform="rotate(-90 ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"/>';
+      if (icon) g += '<svg x="' + (x - (big ? 17 : 12)).toFixed(1) + '" y="' + (y - (big ? 40 : 30)).toFixed(1) + '" width="' + (big ? 34 : 24) + '" height="' + (big ? 34 : 24) + '" viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + icon + '</svg>';
+      g += '<text x="' + x.toFixed(1) + '" y="' + (y + (icon ? (big ? 24 : 16) : 7)).toFixed(1) + '" text-anchor="middle" class="um-v" font-size="' + (big ? 30 : icon ? 22 : 19) + '" fill="' + col + '">' + (c == null ? '—' : Math.round(c) + '%') + '</text>';
+      return g;
+    };
+    var svg = '<svg class="um" viewBox="' + (PT.rect ? '0 0 1200 700' : '215 70 770 530') + '" role="group" aria-label="Mapa de unidades: cumplimiento por unidad">';
+    svg += '<ellipse cx="' + CX + '" cy="' + CY + '" rx="250" ry="170" fill="none" stroke="#0F385A" stroke-opacity=".1" stroke-dasharray="2 8"/>';
+    // satélites (5 principales)
+    var sat = '', ln = '';
+    for (var i = 1; i < 6; i++) {
+      var u = main[i]; if (!u) continue;
+      var d = UP[i], ang = -90 + (i - 1) * 72, x = CX + 250 * Math.cos(rad(ang)), y = CY + 170 * Math.sin(rad(ang)), arriba = Math.sin(rad(ang)) < -0.3;
+      ln += '<line class="um-ln" x1="' + CX + '" y1="' + CY + '" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="' + d[2] + '" style="--d:' + (i * .1) + 's"/>';
+      sat += '<g class="um-n" style="--d:' + (i * .1) + 's">' + node(x, y, 46, d[2], u.cumplimiento, d[3], false) + label(x, arriba ? y - 64 - (wrap(d[1], 22).length - 1) * 15 : y + 70, d[1], 22, 12.5, '#0F385A') + '</g>';
     }
-    return psHead('unidades', R) + '<div class="ut-g">' + tiles + '</div>' + det + '<p class="note" style="text-align:center">Cumplimiento de cada unidad al corte. Toca Rectoría para ver las demás unidades.</p>';
+    svg += ln + sat;
+    // órbita exterior: unidades adscritas (se abre al tocar Rectoría)
+    if (PT.rect) {
+      var ex = '', el = '';
+      resto.forEach(function (u, k) {
+        var ang = -54 + k * 72, x = CX + 470 * Math.cos(rad(ang)), y = CY + 270 * Math.sin(rad(ang)), col = NIVC[nivelRetos(u.cumplimiento)] || '#9AA9BA';
+        el += '<line class="um-ln um-ex" x1="' + CX + '" y1="' + CY + '" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="' + col + '" stroke-dasharray="4 7" style="--d:' + (k * .08) + 's"/>';
+        ex += '<g class="um-n" style="--d:' + (.15 + k * .08) + 's">' + node(x, y, 34, col, u.cumplimiento, null, false) + label(x, Math.sin(rad(ang)) < -0.3 ? y - 46 - (wrap(u.nombre, 20).length - 1) * 14.5 : y + 56, u.nombre, 20, 11.5, '#0F385A') + '</g>';
+      });
+      svg += el + ex;
+    }
+    // centro: Rectoría
+    var uc = main[0], dc = UP[0];
+    svg += '<g id="utRect" class="um-c" tabindex="0" role="button" aria-expanded="' + !!PT.rect + '"><circle cx="' + CX + '" cy="' + CY + '" r="96" fill="#0F385A" fill-opacity=".05"/>' + node(CX, CY, 70, dc[2], uc && uc.cumplimiento, dc[3], true) + label(CX, CY + 108, 'Rectoría', 20, 15, '#0F385A') +
+      '<text x="' + CX + '" y="' + (CY + 130) + '" text-anchor="middle" class="um-h" font-size="11.5">' + (PT.rect ? '− Ocultar ' + resto.length + ' unidades' : '+ Ver ' + resto.length + ' unidades adscritas') + '</text></g></svg>';
+    return psHead('unidades', R) + '<div class="um-wrap">' + svg + '</div><div class="ub-leg"><span><i style="background:' + NIVC.Peligro + '"></i>Peligro &lt; 80%</span><span><i style="background:' + NIVC.Alerta + '"></i>Alerta 80–95%</span><span><i style="background:' + NIVC.Cumplimiento + '"></i>Cumplimiento ≥ 95%</span></div>';
   }
 
   function menuRetos(R) {
@@ -611,7 +632,7 @@
     if (name === 'logros') bindHub(main, function (id) { $('#lgPanel').innerHTML = logrosPanel(id); $$('.hs', main).forEach(function (b) { b.classList.toggle('act', b.dataset.id === id); }); });
     if (false) $$('.cm-tg[data-rt]').forEach(function (b) { b.onclick = function () { var abre = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', abre); $$('.rt-sub[data-p="' + b.dataset.rt + '"]').forEach(function (r) { r.hidden = !abre; }); }; });
     if (name === 'planes') {
-      $$('#utRect').forEach(function (b) { b.onclick = function () { PT.rect = !PT.rect; var y = main.scrollTop; render(); main.scrollTop = y; }; });
+      $$('#utRect').forEach(function (b) { var t = function () { PT.rect = !PT.rect; render(); }; b.onclick = t; b.onkeydown = function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); t(); } }; });
       var st = $('.ob-stage');
       if (st) { var marca = function (id, on) { $$('.ob-blk', st).forEach(function (c) { c.classList.toggle('act', on && c.dataset.linea === id); c.classList.toggle('dim', on && c.dataset.linea !== id); }); $$('.hs', st).forEach(function (h) { h.classList.toggle('act', on && h.dataset.id === id); }); };
         $$('.hs', st).forEach(function (h) { h.onmouseenter = function () { marca(h.dataset.id, true); }; h.onmouseleave = function () { marca('', false); }; });
