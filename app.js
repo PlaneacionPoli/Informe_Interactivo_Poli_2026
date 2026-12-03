@@ -31,8 +31,8 @@
     var r = 54, c = 2 * Math.PI * r, s = size || 130;
     return '<div class="gauge" style="width:' + s + 'px;height:' + s + 'px"><svg viewBox="0 0 130 130" width="' + s + '" height="' + s + '">' +
       '<circle cx="65" cy="65" r="' + r + '" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="12"/>' +
-      '<circle class="gf" cx="65" cy="65" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + c + '" data-off="' + (c * (1 - p / 100)) + '" style="transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)"/></svg>' +
-      '<div class="v">' + p + '<small>%</small></div></div>';
+      '<circle class="gf" cx="65" cy="65" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + c + '" data-off="' + (c * (1 - Math.min(100, p || 0) / 100)) + '" style="transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)"/></svg>' +
+      '<div class="v">' + (p == null ? '—' : p + '<small>%</small>') + '</div></div>';
   }
   function bar(p, color) { return '<div class="bar" style="--c:' + color + '"><i data-w="' + p + '"></i></div>'; }
   function animate(root) {
@@ -53,7 +53,7 @@
       var p = HS[l.id];
       h += '<button class="hs" data-id="' + l.id + '" style="left:' + p[0] + '%;top:' + p[1] + '%;--c:' + l.color + '" aria-label="' + esc(l.nombre) + '"></button>';
       var left = Math.min(Math.max(p[0], 18), 82);
-      h += '<div class="tip" id="tip-' + l.id + '" style="left:' + left + '%;top:' + (p[1] - (l.id === 'expansion' ? 25 : 22)) + '%;--c:' + l.color + '"><b>Línea ' + l.n + ' · ' + l.nombre + '</b><span>' + l.resumen + '</span><em>' + pctLinea(l) + '% de avance · clic para entrar →</em></div>';
+      h += '<div class="tip" id="tip-' + l.id + '" style="left:' + left + '%;top:' + (p[1] - (l.id === 'expansion' ? 25 : 22)) + '%;--c:' + l.color + '"><b>Línea ' + l.n + ' · ' + l.nombre + '</b><span>' + l.resumen + '</span><em>' + cmiTxt(l) + ' · clic para entrar →</em></div>';
     });
     h += '<button class="hs core" data-id="core" style="left:48.6%;top:52.9%;--c:#0F385A" aria-label="Comunidad universitaria: filosofía institucional"></button>';
     return h + '</div>';
@@ -251,8 +251,8 @@
 
   V.avances = function () {
     var cards = L.map(function (l) {
-      var p = Math.min(100, Math.round(cmiProm(l) || 0)), nm = cmiAll(l).length;
-      return '<button class="avc" data-linea="' + l.id + '" data-go="linea/' + l.id + '" style="--c:' + l.color + '"><div class="avc-g">' + gauge(p, l.color, 74) + '</div><div class="avc-t"><i>Línea ' + l.n + '</i><b>' + l.nombre + '</b><span>' + l.resumen + '</span><small>' + l.objetivos.length + ' objetivos · ' + nm + ' indicadores CMI</small></div><em>→</em></button>';
+      var pm = cmiProm(l), p = pm == null ? null : Math.round(pm), nm = cmiAll(l).length;
+      return '<button class="avc" data-linea="' + l.id + '" data-go="linea/' + l.id + '" style="--c:' + l.color + '"><div class="avc-g">' + gauge(p, l.color, 74) + '<em class="avc-l">Cumplimiento CMI</em></div><div class="avc-t"><i>Línea ' + l.n + '</i><b>' + l.nombre + '</b><span>' + l.resumen + '</span><small>' + l.objetivos.length + ' objetivos · ' + nm + ' indicadores CMI</small></div><em>→</em></button>';
     }).join('');
     return '<div class="av-page"><div class="av-band"><h1>AVANCE LÍNEAS ESTRATÉGICAS 2026 ' + demoBadge() + '</h1><span class="av-hint">✦ Clic sobre cada línea del diagrama</span><button class="pill' + (S.demo ? ' on' : '') + '" id="demoBtn">Simular avance (demo)</button><button class="pill" data-go="objetivos">Objetivos estratégicos →</button></div>' +
       '<div class="av-body"><div class="av-hub">' + hub() + '</div><div class="av-cards">' + cards + '</div></div></div>';
